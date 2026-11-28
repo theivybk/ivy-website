@@ -228,6 +228,10 @@ const jsonLd = {
           <input type="email" id="r-email" name="email" required autocomplete="email">
         </div>
       </div>
+      <div class="hp-field" aria-hidden="true">
+        <label for="r-hp">Leave this field blank</label>
+        <input type="text" id="r-hp" name="hp_note" tabindex="-1" autocomplete="off">
+      </div>
       <div class="form-row triple">
         <div class="field">
           <label for="r-date">Date<span class="req">*</span></label>
@@ -660,6 +664,14 @@ const jsonLd = {
 <script is:inline>
   const reserveForm = document.getElementById('reserve-form');
 
+  // Single-use token that proves the form was loaded in a browser (checked by the server).
+  let formToken = '';
+  const loadFormToken = () => fetch('/api/form-token', { cache: 'no-store' })
+    .then((r) => r.json())
+    .then((d) => { formToken = d.token || ''; })
+    .catch(() => { formToken = ''; });
+  loadFormToken();
+
   const dateInput = document.getElementById('r-date');
   const sameDayNotice = document.getElementById('same-day-notice');
   const submitRow = document.getElementById('submit-row');
@@ -711,6 +723,7 @@ const jsonLd = {
     e.preventDefault();
     const data = new FormData(reserveForm);
     const payload = Object.fromEntries(data.entries());
+    payload.form_token = formToken;
     const submitBtn = reserveForm.querySelector('button[type="submit"]');
     const errorEl = document.getElementById('reserve-error');
     submitBtn.disabled = true;
@@ -739,6 +752,7 @@ const jsonLd = {
       errorEl.hidden = false;
     } finally {
       submitBtn.disabled = false;
+      loadFormToken();
     }
   });
 </script>
@@ -935,6 +949,7 @@ const jsonLd = {
   .reserve-wrap .section-head h2 { font-size: var(--fs-4xl); font-style: italic; }
   .reserve-wrap .section-head p { color: var(--fg-2); font-size: var(--fs-sm); }
   form.reserve-form { background: var(--bg-card); border: 1px solid var(--border-hair); border-radius: var(--r-sm); padding: var(--sp-8); }
+  .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); margin-bottom: var(--sp-5); }
   .form-row.single { grid-template-columns: 1fr; }
   .form-row.triple { grid-template-columns: 1fr 1fr 1fr; }

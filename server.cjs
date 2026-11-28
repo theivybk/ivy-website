@@ -86,6 +86,14 @@ const insertEventInquiry = db.prepare(
   `INSERT OR IGNORE INTO event_inquiries (resend_email_id, full_name, phone, email, company, event_date, event_time, guest_count, duration, occasion, space_preference, budget_per_person, referral_source, details) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 );
 
+// Counts used by the reservation form's abuse limits (see handleReservation).
+const countReservationsByEmailLastDay = db.prepare(
+  `SELECT COUNT(*) AS n FROM reservations WHERE lower(email) = lower(?) AND created_at >= datetime('now', '-1 day')`
+);
+const countReservationsLastHour = db.prepare(
+  `SELECT COUNT(*) AS n FROM reservations WHERE created_at >= datetime('now', '-1 hour')`
+);
+
 function resendGet(pathAndQuery) {
   return new Promise((resolve, reject) => {
     const options = {
@@ -1241,6 +1249,75 @@ async function listCalendarEvents(queryString) {
   });
 }
 
+// ---- Reservation form abuse protection ------------------------------------
+// On 2026-11-28 a bot posted ~45 fake same-day reservations straight to
+// /api/reserve (random names and notes, real people's email addresses) so that
+// our confirmation email and newsletter welcome went to strangers. The form
+// itself hides its submit button for same-day dates and only offers fixed times
+// and party sizes, so the server now enforces the same rules, plus a signed
+// single-use form token (also a time trap), a honeypot field, a cap per email
+// address and a global brake.
+const FORM_TOKEN_KEY = crypto
+  .createHash('sha256')
+  .update('ivy-form-token:' + RESEND_API_KEY + ':' + (process.env.FORM_TOKEN_SECRET || ''))
+  .digest();
+const FORM_TOKEN_MIN_AGE_MS = 3000;
+const FORM_TOKEN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const usedFormTokens = new Map(); // token -> expiry (ms), so each token works once
+setInterval(() => {
+  const now = Date.now();
+  for (const [token, expiry] of usedFormTokens) {
+    if (now > expiry) usedFormTokens.delete(token);
+  }
+}, 60 * 60 * 1000).unref();
+
+function makeFormToken() {
+  const body = Date.now() + '.' + crypto.randomBytes(6).toString('hex');
+  const sig = crypto.createHmac('sha256', FORM_TOKEN_KEY).update(body).digest('hex').slice(0, 32);
+  return body + '.' + sig;
+}
+
+// Returns null when the token is good (and marks it used), otherwise a short reason.
+function checkFormToken(token) {
+  if (typeof token !== 'string') return 'missing token';
+  const parts = token.split('.');
+  if (parts.length !== 3) return 'malformed token';
+  const expected = crypto.createHmac('sha256', FORM_TOKEN_KEY).update(parts[0] + '.' + parts[1]).digest('hex').slice(0, 32);
+  const a = Buffer.from(expected);
+  const b = Buffer.from(parts[2]);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return 'bad signature';
+  const age = Date.now() - parseInt(parts[0], 10);
+  if (!(age >= FORM_TOKEN_MIN_AGE_MS)) return 'submitted too fast';
+  if (age > FORM_TOKEN_MAX_AGE_MS) return 'expired token';
+  if (usedFormTokens.has(token)) return 'reused token';
+  usedFormTokens.set(token, Date.now() + FORM_TOKEN_MAX_AGE_MS);
+  return null;
+}
+
+const DISPOSABLE_EMAIL_DOMAINS = new Set([
+  'columeds.us', 'mailinator.com', 'guerrillamail.com', 'guerrillamailblock.com', 'sharklasers.com', 'grr.la',
+  '10minutemail.com', 'tempmail.com', 'temp-mail.org', 'yopmail.com', 'trashmail.com', 'getnada.com',
+  'maildrop.cc', 'dispostable.com', 'throwawaymail.com', 'fakeinbox.com', 'mohmal.com', 'emailondeck.com',
+  'mailnesia.com', 'tempail.com', 'mintemail.com', 'spamgourmet.com',
+]);
+function isDisposableEmail(email) {
+  const labels = String(email).toLowerCase().split('@').pop().split('.');
+  for (let i = 0; i < labels.length - 1; i++) {
+    if (DISPOSABLE_EMAIL_DOMAINS.has(labels.slice(i).join('.'))) return true;
+  }
+  return false;
+}
+
+// The exact choices the reservation form offers (11:00 AM to 10:00 PM, every 30 minutes).
+const RESERVATION_TIME_SLOTS = new Set();
+for (let m = 11 * 60; m <= 22 * 60; m += 30) {
+  const h = Math.floor(m / 60);
+  RESERVATION_TIME_SLOTS.add(`${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`);
+}
+const RESERVATION_PARTY_SIZES = new Set(['1', '2', '3', '4', '5', '6', '7', '8', '9+']);
+const RESERVATION_MAX_PER_EMAIL_PER_DAY = 2;
+const RESERVATION_MAX_PER_HOUR = 12;
+
 async function handleReservation(req, res) {
   if (!RESEND_API_KEY) {
     res.writeHead(503, { 'Content-Type': 'application/json' });
@@ -1255,6 +1332,22 @@ async function handleReservation(req, res) {
     res.end(JSON.stringify({ ok: false, error: 'Invalid request.' }));
     return;
   }
+
+  const bad = (status, error, reason) => {
+    if (reason) console.warn('Reservation blocked (' + reason + ') ip=' + getClientIp(req));
+    res.writeHead(status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: false, error }));
+  };
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return bad(400, 'Invalid request.', 'bad body');
+  // Honeypot: a hidden field real visitors never see. Pretend it worked, send nothing.
+  if (typeof data.hp_note === 'string' && data.hp_note.trim()) {
+    console.warn('Reservation blocked (honeypot) ip=' + getClientIp(req));
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true }));
+    return;
+  }
+  const tokenProblem = checkFormToken(data.form_token);
+  if (tokenProblem) return bad(400, 'Please refresh the page and try again, or call us at (773) 799-8160.', tokenProblem);
 
   const label = (v) => (typeof v === 'string' && v.trim() ? v.trim() : '—');
   const fullName = label(data.full_name);
@@ -1275,11 +1368,24 @@ async function handleReservation(req, res) {
     res.end(JSON.stringify({ ok: false, error: 'Please enter a valid email address.' }));
     return;
   }
+  const looksLikeLink = (v) => /https?:\/\/|www\./i.test(v);
+  const phoneDigits = phone.replace(/\D/g, '');
+  if (fullName.length < 2 || fullName.length > 80 || looksLikeLink(fullName)) return bad(400, 'Please enter your full name.', 'name');
+  if (email.length > 120) return bad(400, 'Please enter a valid email address.', 'email length');
+  if (phone.length > 30 || phoneDigits.length < 7 || phoneDigits.length > 15) return bad(400, 'Please enter a valid phone number.', 'phone');
+  if (notes.length > 500 || looksLikeLink(notes)) return bad(400, 'Please keep special requests under 500 characters and without links.', 'notes');
+  if (!RESERVATION_PARTY_SIZES.has(partySize)) return bad(400, 'Please choose a party size.', 'party size');
+  if (!RESERVATION_TIME_SLOTS.has(time)) return bad(400, 'Please pick one of the listed times.', 'time slot');
+  if (isDisposableEmail(email)) return bad(400, 'Please use a permanent email address so we can confirm your table.', 'disposable email');
   const todayChicago = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < todayChicago) {
+  const lastBookableDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date(Date.now() + 180 * 24 * 60 * 60 * 1000));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < todayChicago || date > lastBookableDate) {
     res.writeHead(400, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ ok: false, error: 'Please choose a valid, upcoming date.' }));
     return;
+  }
+  if (date === todayChicago) {
+    return bad(400, 'For a table today, please call us at (773) 799-8160.', 'same-day request');
   }
 
   const parsedTime = parseTime12h(time);
@@ -1291,6 +1397,17 @@ async function handleReservation(req, res) {
     res.writeHead(400, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ ok: false, error: "That time is outside our hours — please pick a time we're open." }));
     return;
+  }
+
+  try {
+    if (countReservationsByEmailLastDay.get(email).n >= RESERVATION_MAX_PER_EMAIL_PER_DAY) {
+      return bad(429, 'We already have reservation requests from this email address today. Please call us at (773) 799-8160 and we will sort it out.', 'per-email cap');
+    }
+    if (countReservationsLastHour.get().n >= RESERVATION_MAX_PER_HOUR) {
+      return bad(429, 'We are getting a lot of requests right now. Please call us at (773) 799-8160 to reserve.', 'hourly cap');
+    }
+  } catch (err) {
+    console.error('Reservation limit check error:', err.message);
   }
 
   const mail = reservationEmails({ fullName, phone, email, date, time, partySize, notes });
@@ -1682,6 +1799,13 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (req.method === 'GET' && urlPath === '/api/form-token') {
+    if (!checkRateLimit(req, 'form-token', 30)) return rejectRateLimited(res);
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ token: makeFormToken() }));
+    return;
+  }
+
   if (req.method === 'POST' && urlPath === '/api/reserve') {
     if (!checkRateLimit(req, 'reserve')) return rejectRateLimited(res);
     handleReservation(req, res);
@@ -1873,6 +1997,84 @@ const server = http.createServer((req, res) => {
   // Emails the three current print-menu PDFs to info@theivybk.com. Reads and
   // base64-encodes the files server-side (never through an LLM context) since
   // that's the only practical way to move ~1-2MB of binary attachment data.
+  // TEMPORARY (2026-11-28): delete the bot-made reservations from the database and the
+  // events calendar. The names/emails come in the request body, never from the repo.
+  // Remove this route after use.
+  if (req.method === 'POST' && urlPath === '/admin/cleanup-spam-reservations') {
+    if (!checkBasicAuth(req)) {
+      res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Reservations"', 'Content-Type': 'text/plain' });
+      res.end('Unauthorized');
+      return;
+    }
+    (async () => {
+      try {
+        const body = await readJsonBody(req);
+        const date = String(body.date || '');
+        const pairs = Array.isArray(body.pairs) ? body.pairs : [];
+        const apply = body.apply === true;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !pairs.length) throw new Error('Need date and pairs.');
+        const keyOf = (n, e) => String(n).trim().toLowerCase() + '|' + String(e).trim().toLowerCase();
+        const wanted = new Set(pairs.map((p) => keyOf(p.name, p.email)));
+
+        const rows = db.prepare('SELECT id, full_name, email FROM reservations WHERE date = ?').all(date)
+          .filter((r) => wanted.has(keyOf(r.full_name, r.email)));
+
+        const calRequest = async (method, pathAndQuery) => {
+          const accessToken = await getGoogleCalendarAccessToken();
+          return new Promise((resolve, reject) => {
+            const creq = https.request(
+              { hostname: 'www.googleapis.com', path: pathAndQuery, method, headers: { Authorization: 'Bearer ' + accessToken } },
+              (cres) => {
+                let data = '';
+                cres.on('data', (chunk) => (data += chunk));
+                cres.on('end', () => {
+                  let parsed = {};
+                  try { parsed = JSON.parse(data); } catch {}
+                  resolve({ status: cres.statusCode, body: parsed });
+                });
+              }
+            );
+            creq.on('error', reject);
+            creq.end();
+          });
+        };
+        const next = new Date(Date.parse(date + 'T12:00:00Z') + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        const qs = new URLSearchParams({
+          timeMin: date + 'T00:00:00' + chicagoOffsetFor(date),
+          timeMax: next + 'T00:00:00' + chicagoOffsetFor(next),
+          singleEvents: 'true',
+          maxResults: '250',
+        }).toString();
+        const calBase = '/calendar/v3/calendars/' + encodeURIComponent(GOOGLE_CALENDAR_ID) + '/events';
+        const listed = await calRequest('GET', calBase + '?' + qs);
+        if (listed.status >= 300) throw new Error('Calendar list failed: ' + listed.status);
+        const events = (listed.body.items || []).filter((e) => {
+          if (e.status === 'cancelled') return false;
+          const m = /^Reservation\s+[\u2014-]\s+(.+?)\s+\(party of/.exec(e.summary || '');
+          const em = /Email:\s*(\S+)/.exec(e.description || '');
+          return !!(m && em && wanted.has(keyOf(m[1], em[1])));
+        });
+
+        let dbDeleted = 0;
+        let calendarDeleted = 0;
+        if (apply) {
+          const del = db.prepare('DELETE FROM reservations WHERE id = ?');
+          for (const r of rows) dbDeleted += Number(del.run(r.id).changes);
+          for (const e of events) {
+            const result = await calRequest('DELETE', calBase + '/' + encodeURIComponent(e.id));
+            if (result.status < 300) calendarDeleted++;
+          }
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true, apply, dbMatches: rows.length, calendarMatches: events.length, dbDeleted, calendarDeleted }));
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
+    })();
+    return;
+  }
+
   if (req.method === 'POST' && urlPath === '/admin/send-menus') {
     if (!checkBasicAuth(req)) {
       res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Reservations"', 'Content-Type': 'text/plain' });
