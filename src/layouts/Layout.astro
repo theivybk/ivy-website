@@ -45,6 +45,7 @@ const navLinks = [
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="AK_GvcpLA7lvk5C7ZHNBof8xYQAt9hVfhL7D56S6dV4">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-4Q17TX8DTY"></script>
+<script src="/assets/js/form-guard.js" defer></script>
 <script is:inline>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -189,7 +190,8 @@ const navLinks = [
       <div>
         <h4 role="heading" aria-level="2">Stay in the Loop</h4>
         <p>Specials, game-day promos, and first word on private-event openings.</p>
-        <form class="footer-newsletter-form" id="newsletter-form">
+        <form class="footer-newsletter-form" id="newsletter-form" data-guarded>
+          <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"><input type="text" name="hp_note" tabindex="-1" autocomplete="off"></div>
           <input type="email" id="newsletter-email" name="email" placeholder="you@email.com" required aria-label="Email address">
           <button type="submit" class="btn btn--brass-outline">Sign Up</button>
         </form>
@@ -212,7 +214,8 @@ const navLinks = [
     <span class="eyebrow">Stay in the Loop</span>
     <h3 id="newsletter-popup-heading">Never miss a special</h3>
     <p>Weekly specials, happy hour, trivia nights, and more — straight to your inbox.</p>
-    <form class="newsletter-popup-form" id="newsletter-popup-form">
+    <form class="newsletter-popup-form" id="newsletter-popup-form" data-guarded>
+      <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"><input type="text" name="hp_note" tabindex="-1" autocomplete="off"></div>
       <input type="email" id="newsletter-popup-email" name="email" placeholder="you@email.com" required aria-label="Email address">
       <button type="submit" class="btn btn--primary">Sign Up</button>
     </form>
@@ -259,7 +262,7 @@ const navLinks = [
       const res = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, hp_note: newsletterForm.elements.hp_note.value, form_token: window.ivyFormToken ? await window.ivyFormToken() : '' }),
       });
       const data = await res.json();
       if (res.ok && data.ok) {
@@ -332,7 +335,7 @@ const navLinks = [
       const res = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, hp_note: popupForm.elements.hp_note.value, form_token: window.ivyFormToken ? await window.ivyFormToken() : '' }),
       });
       const data = await res.json();
       if (res.ok && data.ok) {

@@ -87,6 +87,12 @@ const insertEventInquiry = db.prepare(
 );
 
 // Counts used by the reservation form's abuse limits (see handleReservation).
+const countInquiriesByEmailLastDay = db.prepare(
+  `SELECT COUNT(*) AS n FROM event_inquiries WHERE lower(email) = lower(?) AND created_at >= datetime('now', '-1 day')`
+);
+const countInquiriesLastHour = db.prepare(
+  `SELECT COUNT(*) AS n FROM event_inquiries WHERE created_at >= datetime('now', '-1 hour')`
+);
 const countReservationsByEmailLastDay = db.prepare(
   `SELECT COUNT(*) AS n FROM reservations WHERE lower(email) = lower(?) AND created_at >= datetime('now', '-1 day')`
 );
@@ -333,20 +339,25 @@ function safeEqual(a, b) {
 }
 
 function checkContractAuth(req) {
-  if (checkBasicAuth(req)) return true;
-  if (!CONTRACT_USERS.length) return false;
+  if (checkBasicAuth(req, false)) return true;
   const match = (req.headers['authorization'] || '').match(/^Basic (.+)$/);
-  if (!match) return false;
-  const decoded = Buffer.from(match[1], 'base64').toString('utf8');
-  const sepIdx = decoded.indexOf(':');
-  if (sepIdx === -1) return false;
-  const user = decoded.slice(0, sepIdx);
-  const pass = decoded.slice(sepIdx + 1);
-  return CONTRACT_USERS.some(([u, p]) => {
-    const userOk = safeEqual(u, user);
-    const passOk = safeEqual(p, pass);
-    return userOk && passOk;
-  });
+  if (!match || authLocked(req)) return false;
+  let ok = false;
+  if (CONTRACT_USERS.length) {
+    const decoded = Buffer.from(match[1], 'base64').toString('utf8');
+    const sepIdx = decoded.indexOf(':');
+    if (sepIdx !== -1) {
+      const user = decoded.slice(0, sepIdx);
+      const pass = decoded.slice(sepIdx + 1);
+      ok = CONTRACT_USERS.some(([u, p]) => {
+        const userOk = safeEqual(u, user);
+        const passOk = safeEqual(p, pass);
+        return userOk && passOk;
+      });
+    }
+  }
+  if (!ok) noteAuthFailure(req);
+  return ok;
 }
 
 // ---- database backup
@@ -553,17 +564,42 @@ function dbFileInfo() {
   return info;
 }
 
-function checkBasicAuth(req) {
+// Login throttle: the admin pages sit behind one shared password, so after
+// AUTH_FAIL_LIMIT wrong passwords from one address that address is refused for
+// AUTH_FAIL_WINDOW_MS (nothing else about the login changes).
+const AUTH_FAIL_LIMIT = 10;
+const AUTH_FAIL_WINDOW_MS = 15 * 60 * 1000;
+const authFailures = new Map(); // ip -> { count, resetAt }
+function authLocked(req) {
+  const bucket = authFailures.get(getClientIp(req));
+  return !!bucket && Date.now() <= bucket.resetAt && bucket.count >= AUTH_FAIL_LIMIT;
+}
+function noteAuthFailure(req) {
+  const ip = getClientIp(req);
+  const now = Date.now();
+  const bucket = authFailures.get(ip);
+  if (!bucket || now > bucket.resetAt) authFailures.set(ip, { count: 1, resetAt: now + AUTH_FAIL_WINDOW_MS });
+  else bucket.count++;
+  if (authFailures.size > 5000) {
+    for (const [key, b] of authFailures) if (now > b.resetAt) authFailures.delete(key);
+  }
+  console.warn('Admin login failed ip=' + ip);
+}
+
+function checkBasicAuth(req, countFailure = true) {
   if (!ADMIN_USER || !ADMIN_PASS) return false;
   const header = req.headers['authorization'] || '';
   const match = header.match(/^Basic (.+)$/);
   if (!match) return false;
+  if (authLocked(req)) return false;
   const decoded = Buffer.from(match[1], 'base64').toString('utf8');
   const sepIdx = decoded.indexOf(':');
   if (sepIdx === -1) return false;
   const user = decoded.slice(0, sepIdx);
   const pass = decoded.slice(sepIdx + 1);
-  return user === ADMIN_USER && pass === ADMIN_PASS;
+  const ok = safeEqual(user, ADMIN_USER) && safeEqual(pass, ADMIN_PASS);
+  if (!ok && countFailure) noteAuthFailure(req);
+  return ok;
 }
 
 // ---- Staff pages ----
@@ -723,7 +759,7 @@ async function handleWeeklyReportEmail(req, res, query) {
 
 async function handleUnsubscribe(req, res, query) {
   const email = (query.get('email') || '').trim();
-  if (!EMAIL_RE.test(email)) {
+  if (email.length > 120 || !EMAIL_RE.test(email)) {
     res.writeHead(400, { 'Content-Type': 'text/plain' });
     res.end('Invalid email address.');
     return;
@@ -1005,6 +1041,7 @@ function resendSendEmail({ to, from, subject, text, html, replyTo, attachments, 
 }
 
 function sendWelcomeEmail(email) {
+  if (!guestEmailAllowed('welcome')) return Promise.resolve();
   const mail = welcomeEmail(email);
   return resendSendEmail({ to: email, subject: mail.subject, text: mail.text, html: mail.html, headers: mail.headers });
 }
@@ -1318,6 +1355,76 @@ const RESERVATION_PARTY_SIZES = new Set(['1', '2', '3', '4', '5', '6', '7', '8',
 const RESERVATION_MAX_PER_EMAIL_PER_DAY = 2;
 const RESERVATION_MAX_PER_HOUR = 12;
 
+// Shared by the newsletter, private-event and job-application forms (the
+// reservation form does the same checks inline). The page loads a single-use
+// token from /api/form-token and includes a hidden hp_note field; bots that post
+// straight to the API have neither.
+function rejectJson(req, res, status, error, reason) {
+  if (reason) console.warn('Form blocked (' + reason + ') ip=' + getClientIp(req));
+  res.writeHead(status, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ ok: false, error }));
+}
+
+// Returns true when the request was refused (the response is already sent).
+function refuseUnlessHuman(req, res, data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    rejectJson(req, res, 400, 'Invalid request.', 'bad body');
+    return true;
+  }
+  if (typeof data.hp_note === 'string' && data.hp_note.trim()) {
+    console.warn('Form blocked (honeypot) ip=' + getClientIp(req));
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true }));
+    return true;
+  }
+  const tokenProblem = checkFormToken(data.form_token);
+  if (tokenProblem) {
+    rejectJson(req, res, 400, 'Please refresh the page and try again, or call us at (773) 799-8160.', tokenProblem);
+    return true;
+  }
+  return false;
+}
+
+// Budget for emails that go to a guest (confirmations, welcome emails). The email
+// service allows only 100 messages a day on our plan, so a flood of fake requests
+// must never use it all up: staff notifications keep going, guest emails stop.
+const GUEST_EMAIL_MAX_PER_HOUR = 20;
+const GUEST_EMAIL_MAX_PER_DAY = 45;
+const guestEmailLog = []; // when this process sent each guest-facing email (ms)
+function guestEmailAllowed(kind) {
+  const now = Date.now();
+  while (guestEmailLog.length && now - guestEmailLog[0] > 24 * 60 * 60 * 1000) guestEmailLog.shift();
+  const lastHour = guestEmailLog.filter((t) => now - t < 60 * 60 * 1000).length;
+  if (lastHour >= GUEST_EMAIL_MAX_PER_HOUR || guestEmailLog.length >= GUEST_EMAIL_MAX_PER_DAY) {
+    console.warn('Guest email skipped (budget used): ' + kind);
+    return false;
+  }
+  guestEmailLog.push(now);
+  return true;
+}
+
+// Job applications are not stored in the database, so their limits are kept in memory.
+const applyLog = [];
+const applyHistory = new Map(); // email -> [timestamps]
+function applyLimitProblem(email) {
+  const now = Date.now();
+  const dayAgo = now - 24 * 60 * 60 * 1000;
+  const hourAgo = now - 60 * 60 * 1000;
+  while (applyLog.length && applyLog[0] < dayAgo) applyLog.shift();
+  if (applyLog.filter((t) => t > hourAgo).length >= 15) return 'hourly cap';
+  const key = email.toLowerCase();
+  const mine = (applyHistory.get(key) || []).filter((t) => t > dayAgo);
+  if (mine.length >= 3) return 'per-email cap';
+  mine.push(now);
+  applyHistory.set(key, mine);
+  applyLog.push(now);
+  if (applyHistory.size > 2000) {
+    for (const [k, times] of applyHistory) if (!times.some((t) => t > dayAgo)) applyHistory.delete(k);
+  }
+  return null;
+}
+const APPLY_FILE_TYPES = /\.(pdf|docx?|rtf|txt|odt|jpe?g|png)$/i;
+
 async function handleReservation(req, res) {
   if (!RESEND_API_KEY) {
     res.writeHead(503, { 'Content-Type': 'application/json' });
@@ -1429,8 +1536,10 @@ async function handleReservation(req, res) {
         console.error('Reservation DB insert error:', err.message);
       }
 
-      resendSendEmail({ to: email, subject: mail.confirmation.subject, text: mail.confirmation.text, html: mail.confirmation.html })
-        .catch((err) => console.error('Reservation confirmation email error:', err.message));
+      if (guestEmailAllowed('reservation confirmation')) {
+        resendSendEmail({ to: email, subject: mail.confirmation.subject, text: mail.confirmation.text, html: mail.confirmation.html })
+          .catch((err) => console.error('Reservation confirmation email error:', err.message));
+      }
     } else {
       console.error('Resend send failed:', result.status, result.body);
       res.writeHead(502, { 'Content-Type': 'application/json' });
@@ -1462,6 +1571,8 @@ async function handleEventInquiry(req, res) {
     return;
   }
 
+  if (refuseUnlessHuman(req, res, data)) return;
+
   const label = (v) => (typeof v === 'string' && v.trim() ? v.trim() : '—');
   const fullName = label(data.full_name);
   const phone = label(data.phone);
@@ -1490,6 +1601,20 @@ async function handleEventInquiry(req, res) {
     res.end(JSON.stringify({ ok: false, error: 'Please enter a valid email address.' }));
     return;
   }
+  const phoneDigits = phone.replace(/\D/g, '');
+  if (fullName.length < 2 || fullName.length > 80 || /https?:\/\/|www\./i.test(fullName)) return rejectJson(req, res, 400, 'Please enter your full name.', 'name');
+  if (email.length > 120) return rejectJson(req, res, 400, 'Please enter a valid email address.', 'email length');
+  if (phone.length > 30 || phoneDigits.length < 7 || phoneDigits.length > 15) return rejectJson(req, res, 400, 'Please enter a valid phone number.', 'phone');
+  if ([company, eventDate, eventTime, guestCount, duration, occasion, spacePreference, budgetPerPerson, referralSource].some((v) => v.length > 200) || details.length > 3000) {
+    return rejectJson(req, res, 400, 'One of the answers is too long. Please shorten it and try again.', 'field length');
+  }
+  if (isDisposableEmail(email)) return rejectJson(req, res, 400, 'Please use a permanent email address so we can reply.', 'disposable email');
+  try {
+    if (countInquiriesByEmailLastDay.get(email).n >= 2) return rejectJson(req, res, 429, 'We already have an inquiry from this email address today. Please call us at (773) 799-8160.', 'per-email cap');
+    if (countInquiriesLastHour.get().n >= 10) return rejectJson(req, res, 429, 'We are getting a lot of requests right now. Please call us at (773) 799-8160.', 'hourly cap');
+  } catch (err) {
+    console.error('Inquiry limit check error:', err.message);
+  }
 
   const mail = inquiryEmails({ fullName, phone, email, company, eventDate, eventTime, guestCount, duration, occasion, spacePreference, budgetPerPerson, referralSource, details });
 
@@ -1509,8 +1634,10 @@ async function handleEventInquiry(req, res) {
         console.error('Event inquiry DB insert error:', err.message);
       }
 
-      resendSendEmail({ to: email, from: EVENTS_FROM, replyTo: EVENT_TO_EMAIL, subject: mail.confirmation.subject, text: mail.confirmation.text, html: mail.confirmation.html })
-        .catch((err) => console.error('Event inquiry confirmation email error:', err.message));
+      if (guestEmailAllowed('event confirmation')) {
+        resendSendEmail({ to: email, from: EVENTS_FROM, replyTo: EVENT_TO_EMAIL, subject: mail.confirmation.subject, text: mail.confirmation.text, html: mail.confirmation.html })
+          .catch((err) => console.error('Event inquiry confirmation email error:', err.message));
+      }
     } else {
       console.error('Resend send failed:', result.status, result.body);
       res.writeHead(502, { 'Content-Type': 'application/json' });
@@ -1540,6 +1667,8 @@ async function handleApply(req, res) {
     return;
   }
 
+  if (refuseUnlessHuman(req, res, fields)) return;
+
   const label = (v) => (typeof v === 'string' && v.trim() ? v.trim() : '—');
   const fullName = label(fields.full_name);
   const phone = label(fields.phone);
@@ -1559,6 +1688,19 @@ async function handleApply(req, res) {
     res.end(JSON.stringify({ ok: false, error: 'Please enter a valid email address.' }));
     return;
   }
+  const phoneDigits = phone.replace(/\D/g, '');
+  if (fullName.length < 2 || fullName.length > 80 || /https?:\/\/|www\./i.test(fullName)) return rejectJson(req, res, 400, 'Please enter your full name.', 'name');
+  if (email.length > 120) return rejectJson(req, res, 400, 'Please enter a valid email address.', 'email length');
+  if (phone.length > 30 || phoneDigits.length < 7 || phoneDigits.length > 15) return rejectJson(req, res, 400, 'Please enter a valid phone number.', 'phone');
+  if ([position, availability].some((v) => v.length > 200) || experience.length > 3000 || message.length > 3000) {
+    return rejectJson(req, res, 400, 'One of the answers is too long. Please shorten it and try again.', 'field length');
+  }
+  if (isDisposableEmail(email)) return rejectJson(req, res, 400, 'Please use a permanent email address so we can reply.', 'disposable email');
+  if (file && file.filename && !APPLY_FILE_TYPES.test(file.filename)) {
+    return rejectJson(req, res, 400, 'Please attach your resume as a PDF or Word document.', 'attachment type');
+  }
+  const applyProblem = applyLimitProblem(email);
+  if (applyProblem) return rejectJson(req, res, 429, 'We already have an application from this email address today. Please email us directly.', applyProblem);
 
   const mail = applicationEmail({ fullName, phone, email, position, availability, experience, file, message });
 
@@ -1590,16 +1732,18 @@ async function handleNewsletterSignup(req, res) {
     res.end(JSON.stringify({ ok: false, error: 'Newsletter signup is not configured yet.' }));
     return;
   }
-  let email;
+  let data;
   try {
-    ({ email } = await readJsonBody(req));
+    data = await readJsonBody(req);
   } catch {
     res.writeHead(400, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ ok: false, error: 'Invalid request.' }));
     return;
   }
+  if (refuseUnlessHuman(req, res, data)) return;
+  const email = data.email;
 
-  if (typeof email !== 'string' || !EMAIL_RE.test(email)) {
+  if (typeof email !== 'string' || email.length > 120 || !EMAIL_RE.test(email) || isDisposableEmail(email)) {
     res.writeHead(400, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ ok: false, error: 'Please enter a valid email address.' }));
     return;
@@ -1768,7 +1912,22 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  let urlPath = decodeURIComponent(req.url.split('?')[0]);
+  // A malformed address (a stray %, a null byte) used to throw here, and an uncaught
+  // error stops the whole server. Answer 400 instead.
+  let urlPath;
+  try {
+    urlPath = decodeURIComponent(req.url.split('?')[0]);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain' });
+    res.end('Bad request');
+    return;
+  }
+  if (urlPath.includes('\0')) {
+    res.writeHead(400, { 'Content-Type': 'text/plain' });
+    res.end('Bad request');
+    return;
+  }
+
 
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
@@ -2168,6 +2327,7 @@ const server = http.createServer((req, res) => {
 
   if ((req.method === 'GET' || req.method === 'POST') && urlPath === '/unsubscribe') {
     const query = new URL(req.url, `http://${req.headers.host || 'localhost'}`).searchParams;
+    if (!checkRateLimit(req, 'unsubscribe', 20)) return rejectRateLimited(res);
     handleUnsubscribe(req, res, query);
     return;
   }
@@ -2188,7 +2348,7 @@ const server = http.createServer((req, res) => {
   if (urlPath === '/') urlPath = '/index.html';
   const filePath = path.join(ROOT, urlPath);
 
-  if (!filePath.startsWith(ROOT)) {
+  if (filePath !== ROOT && !filePath.startsWith(ROOT + path.sep)) {
     res.writeHead(403);
     res.end('Forbidden');
     return;
@@ -2232,6 +2392,16 @@ server.listen(PORT, () => {
   // Daily host sheet email (see HOST_SHEET_* above).
   setTimeout(maybeSendHostSheet, 4 * 60 * 1000).unref();
   setInterval(maybeSendHostSheet, 10 * 60 * 1000).unref();
+});
+
+// Last line of defence: log an unexpected error and keep serving. Railway only
+// restarts a crashed server a few times before leaving it down, and one odd
+// request must not be able to cost the site its uptime.
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught exception (kept running):', (err && err.stack) || err);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled rejection (kept running):', (reason && reason.stack) || reason);
 });
 
 // Railway stops the old container with SIGTERM on every deploy. Exit cleanly so

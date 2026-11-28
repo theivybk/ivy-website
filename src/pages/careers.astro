@@ -71,7 +71,8 @@ const jsonLd = {
       <p>Fill this out and we'll follow up to schedule an interview. Attach your resume below if you have one.</p>
     </div>
 
-    <form class="apply-form" id="apply-form" data-recipient="info@theivybk.com">
+    <form class="apply-form" id="apply-form" data-recipient="info@theivybk.com" data-guarded>
+      <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"><input type="text" name="hp_note" tabindex="-1" autocomplete="off"></div>
       <div class="form-row">
         <div class="field">
           <label for="a-name">Full Name<span class="req">*</span></label>
@@ -154,6 +155,7 @@ const jsonLd = {
     errorEl.hidden = true;
 
     try {
+      formData.append('form_token', window.ivyFormToken ? await window.ivyFormToken() : '');
       const res = await fetch('/api/apply', { method: 'POST', body: formData });
       const result = await res.json();
       if (res.ok && result.ok) {

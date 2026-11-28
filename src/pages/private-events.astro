@@ -117,7 +117,8 @@ const jsonLd = {
       <p>Fill this out and our events team will follow up within one business day.</p>
     </div>
 
-    <form class="event-form" name="private-event-inquiry" method="POST" data-form="private-event-inquiry" data-recipient="events@theivybk.com" id="event-form">
+    <form class="event-form" name="private-event-inquiry" method="POST" data-form="private-event-inquiry" data-recipient="events@theivybk.com" id="event-form" data-guarded>
+      <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"><input type="text" name="hp_note" tabindex="-1" autocomplete="off"></div>
       <div class="form-row">
         <div class="field">
           <label for="full-name">Full Name<span class="req">*</span></label>
@@ -280,6 +281,7 @@ const jsonLd = {
     errorEl.hidden = true;
 
     try {
+      payload.form_token = window.ivyFormToken ? await window.ivyFormToken() : '';
       const res = await fetch('/api/private-event', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
