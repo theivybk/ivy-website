@@ -1063,12 +1063,13 @@ const RESERVATION_HOURS = {
   6: { open: 11 * 60, close: 25 * 60 }, // Saturday  11am - 1am (next day; kitchen closes 12am)
 };
 
-// Days the bar is closed (owner, 2026-12-01). The homepage reservation form
-// mirrors this list (CLOSED_DATES in index.astro) and its hours section shows it.
+// Days the bar is closed (owner, 2026-12-01), with the message the guest sees.
+// The homepage reservation form mirrors this list (CLOSED_DATES in index.astro).
+// Jan 1 gets a neutral message: the owner isn't publishing New Year's hours yet.
 const CLOSED_DATES = new Map([
-  ['2026-12-24', 'Christmas Eve'],
-  ['2026-12-25', 'Christmas Day'],
-  ['2027-01-01', "New Year's Day"],
+  ['2026-12-24', "We're closed on Christmas Eve. Please pick another date."],
+  ['2026-12-25', "We're closed on Christmas Day. Please pick another date."],
+  ['2027-01-01', "We're not taking online reservations for that date. Please call us at (773) 799-8160."],
 ]);
 
 // Parses "7:30 PM" (as produced by the reservation form's time <select>) into { hour24, minute }.
@@ -1503,7 +1504,7 @@ async function handleReservation(req, res) {
     return bad(400, 'For a table today, please call us at (773) 799-8160.', 'same-day request');
   }
   if (CLOSED_DATES.has(date)) {
-    return bad(400, `We're closed on ${CLOSED_DATES.get(date)}. Please pick another date.`, 'closed date');
+    return bad(400, CLOSED_DATES.get(date), 'closed date');
   }
 
   const parsedTime = parseTime12h(time);
