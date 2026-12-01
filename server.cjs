@@ -2357,6 +2357,13 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // /menus is a common mistyped or old link (analytics showed real visitors landing on it); send it to the menu page.
+  if ((req.method === 'GET' || req.method === 'HEAD') && (urlPath === '/menus' || urlPath === '/menus/')) {
+    res.writeHead(301, { Location: '/menu' });
+    res.end();
+    return;
+  }
+
   if (urlPath === '/') urlPath = '/index.html';
   const filePath = path.join(ROOT, urlPath);
 
