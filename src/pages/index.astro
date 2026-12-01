@@ -32,6 +32,11 @@ const restaurantLd = {
     { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday", "Saturday"], "opens": "11:00", "closes": "01:00" },
     { "@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "11:00", "closes": "23:00" }
   ],
+  // Holiday closures (owner, 2026-12-01): closed Christmas Eve, Christmas Day and New Year's Day; New Year's Eve is regular hours.
+  "specialOpeningHoursSpecification": [
+    { "@type": "OpeningHoursSpecification", "validFrom": "2026-12-24", "validThrough": "2026-12-25", "opens": "00:00", "closes": "00:00" },
+    { "@type": "OpeningHoursSpecification", "validFrom": "2027-01-01", "validThrough": "2027-01-01", "opens": "00:00", "closes": "00:00" }
+  ],
   "menu": "https://theivybk.com/menu",
   "acceptsReservations": "True",
   "sameAs": [
@@ -571,6 +576,22 @@ const jsonLd = {
     <div>
       <span class="eyebrow">Hours</span>
       <h2 style="margin-top:8px;">When to find us</h2>
+      <div class="holiday-hours" data-until="2027-01-02">
+        <h3 class="hours-sub">Holiday hours</h3>
+        <table class="hours-table">
+          <tr><td>Christmas Eve · Thu, Dec 24</td><td>Closed</td></tr>
+          <tr><td>Christmas Day · Fri, Dec 25</td><td>Closed</td></tr>
+          <tr><td>New Year’s Eve · Thu, Dec 31</td><td>11am – 11pm (regular hours)</td></tr>
+          <tr><td>New Year’s Day · Fri, Jan 1</td><td>Closed</td></tr>
+        </table>
+      </div>
+      <script is:inline>
+        (function () {
+          var el = document.querySelector('.holiday-hours[data-until]');
+          var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+          if (el && today >= el.getAttribute('data-until')) el.remove();
+        })();
+      </script>
       <table class="hours-table">
         <tr><td><span class="status-dot"></span>Monday</td><td>3pm – 11pm</td></tr>
         <tr><td><span class="status-dot"></span>Tuesday</td><td>3pm – 11pm</td></tr>
@@ -688,6 +709,15 @@ const jsonLd = {
   };
   dateInput.min = todayStr();
   dateInput.addEventListener('change', updateSameDayState);
+
+  // Holiday closures -- keep in sync with CLOSED_DATES in server.cjs.
+  const CLOSED_DATES = { '2026-12-24': 'Christmas Eve', '2026-12-25': 'Christmas Day', '2027-01-01': "New Year's Day" };
+  const updateClosedState = () => {
+    const closedName = CLOSED_DATES[dateInput.value];
+    dateInput.setCustomValidity(closedName ? `We're closed on ${closedName}. Please pick another date.` : '');
+    if (closedName) dateInput.reportValidity();
+  };
+  dateInput.addEventListener('change', updateClosedState);
   updateSameDayState();
 
   // Opening hour (24h) by day-of-week, 0=Sun..6=Sat -- mirrors the hours
@@ -884,6 +914,9 @@ const jsonLd = {
   .hours-table td { padding: var(--sp-3) 0; font-family: var(--font-ui); font-size: var(--fs-sm); }
   .hours-table td:last-child { text-align: right; color: var(--fg-2); }
   .hours-sub { margin: var(--sp-7) 0 var(--sp-2); font-size: var(--fs-2xl); font-style: italic; }
+  .holiday-hours { margin: var(--sp-5) 0 var(--sp-7); padding: var(--sp-2) var(--sp-5) var(--sp-3); border: 1px solid var(--brass); }
+  .holiday-hours .hours-sub { margin-top: var(--sp-3); }
+  .holiday-hours tr:last-child { border-bottom: 0; }
   .hours-sub span { font-family: var(--font-ui); font-style: normal; font-size: var(--fs-sm); color: var(--fg-3); }
   .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--status-open); margin-right: 8px; }
   .addr-block p { font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--fg-2); margin-bottom: var(--sp-3); }
