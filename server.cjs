@@ -2360,15 +2360,35 @@ const server = http.createServer((req, res) => {
       return;
     }
     const withHtml = filePath + '.html';
+    const send404 = () => {
+      fs.readFile(path.join(ROOT, '404.html'), (err3, data) => {
+        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(err3 ? '404 Not Found' : data);
+      });
+    };
     fs.stat(withHtml, (err2, stats2) => {
       if (!err2 && stats2.isFile()) {
         serveFile(withHtml, req, res);
-      } else {
-        fs.readFile(path.join(ROOT, '404.html'), (err3, data) => {
-          res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-          res.end(err3 ? '404 Not Found' : data);
-        });
+        return;
       }
+      // A trailing slash on a page that exists without one (/menu/) gets a permanent redirect to the clean URL.
+      const bare = urlPath.replace(/\/+$/, '');
+      if (bare && bare !== urlPath && (req.method === 'GET' || req.method === 'HEAD')) {
+        const rel = path.relative(ROOT, path.join(ROOT, bare)).split(path.sep).join('/');
+        if (/^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/.test(rel)) {
+          fs.stat(path.join(ROOT, rel + '.html'), (err4, stats4) => {
+            if (err4 || !stats4.isFile()) {
+              send404();
+              return;
+            }
+            const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+            res.writeHead(301, { Location: '/' + rel + (/^[!-~]*$/.test(qs) ? qs : '') });
+            res.end();
+          });
+          return;
+        }
+      }
+      send404();
     });
   });
 });
