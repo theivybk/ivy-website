@@ -1,0 +1,237 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// One list feeds both the visible FAQ and the FAQPage structured data, so they cannot drift apart.
+// Answers are plain text; [text](/path) becomes a link on the page and plain text in the structured data.
+const faqs = [
+    {
+      "q": "What time is happy hour at The Ivy?",
+      "a": "Happy hour runs Monday through Thursday, 3 to 6pm."
+    },
+    {
+      "q": "What is on special during happy hour?",
+      "a": "$1 off draft beer, cans and bottles, $2 off wine and $3 off cocktails."
+    },
+    {
+      "q": "Is there a happy hour on Friday, Saturday or Sunday?",
+      "a": "Happy hour is Monday through Thursday. On Friday and Saturday, Night Caps run 10pm to midnight with $10 signature cocktails, normally $15."
+    },
+    {
+      "q": "What other deals do you run during the week?",
+      "a": "Every weeknight has a dine-in special. Monday Night Pizza is 50% off pizza with a drink, Wing Fling Tuesday is 6 wings for $10, KromBurger Night on Wednesday is $15 burgers with trivia from 7 to 9pm, and Nacho Average Thursday is $10 nachos and quesadillas. Each night also has $5 beers from a featured brewery."
+    },
+    {
+      "q": "Do I need a reservation for happy hour?",
+      "a": "We hold a mix of reservations and walk-in seating at the bar and in the dining room. Reservations are recommended for parties of six or more. [Request a table](/#reserve) or call (773) 799-8160."
+    },
+    {
+      "q": "Is there a rooftop?",
+      "a": "Yes. Our second-floor rooftop bar is 21 and over. It is closed for the winter and reopens when the weather warms up. See the [rooftop page](/rooftop) for its in-season hours."
+    },
+    {
+      "q": "Where is The Ivy?",
+      "a": "1625 W Irving Park Rd, Chicago, IL 60613, in Lakeview and three blocks from Wrigley Field. Street parking is available along Irving Park Rd and the surrounding side streets."
+    }
+  ];
+
+const linkify = (t) => t
+  .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
+  .replace('(773) 799-8160', '<a href="tel:+17737998160">(773) 799-8160</a>');
+const plain = (t) => t.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+
+const pageUrl = 'https://theivybk.com/happy-hour';
+
+const restaurantLd = {
+  "@type": ["Restaurant", "BarOrPub"],
+  "name": "The Ivy Bar and Kitchen",
+  "url": "https://theivybk.com/",
+  "telephone": "+17737998160",
+  "priceRange": "$$",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "1625 W Irving Park Rd",
+    "addressLocality": "Chicago",
+    "addressRegion": "IL",
+    "postalCode": "60613",
+    "addressCountry": "US"
+  },
+  "areaServed": ["Lakeview, Chicago", "Chicago, IL"],
+  "geo": { "@type": "GeoCoordinates", "latitude": 41.9540801, "longitude": -87.6700182 },
+  "hasMap": "https://www.google.com/maps?cid=15165809700464267913",
+  "sameAs": [
+    "https://www.instagram.com/theivybk/",
+    "https://www.facebook.com/p/The-Ivy-Bar-and-Kitchen-61587359361446/",
+    "https://www.google.com/maps?cid=15165809700464267913"
+  ]
+};
+
+const faqLd = {
+  "@type": "FAQPage",
+  "mainEntity": faqs.map((f) => ({
+    "@type": "Question",
+    "name": f.q,
+    "acceptedAnswer": { "@type": "Answer", "text": plain(f.a) }
+  }))
+};
+
+const breadcrumbLd = {
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "The Ivy Bar and Kitchen", "item": "https://theivybk.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Happy Hour", "item": pageUrl }
+  ]
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [restaurantLd, faqLd, breadcrumbLd]
+};
+---
+<Layout
+  title="Happy Hour in Lakeview, Chicago | Mon-Thu 3-6pm | The Ivy"
+  description="Happy hour in Lakeview, Chicago, Monday to Thursday 3 to 6pm: $1 off draft, cans and bottles, $2 off wine, $3 off cocktails. Three blocks from Wrigley Field."
+  ogTitle="Happy Hour in Lakeview, Chicago | The Ivy Bar and Kitchen"
+  ogDescription="Easy as 1-2-3: $1 off draft, cans and bottles, $2 off wine, $3 off cocktails. Monday to Thursday, 3 to 6pm."
+  ogImage="https://theivybk.com/assets/img/gallery/DSC_0785.webp"
+  canonicalPath="/happy-hour"
+  jsonLd={jsonLd}
+  active="none"
+  navCtaLabel="Reserve a Table"
+  navCtaHref="/#reserve"
+>
+<Fragment slot="head">
+  <link rel="stylesheet" href="/assets/css/landing.css">
+  <link rel="preload" as="image" href="/assets/img/gallery/DSC_0648.webp" fetchpriority="high">
+</Fragment>
+
+<section class="lp-hero lp-hero--split">
+  <div class="wrap lp-hero-grid">
+    <div>
+      <span class="eyebrow">Happy Hour &middot; Lakeview, Chicago</span>
+      <h1>Happy Hour: easy as 1-2-3.</h1>
+      <p class="lead">Monday through Thursday, 3 to 6pm: $1&nbsp;off draft, cans and bottles, $2&nbsp;off wine and $3&nbsp;off cocktails. Pull up a stool at The Ivy, three blocks from Wrigley Field.</p>
+      <div class="lp-actions">
+        <a href="/#reserve" class="btn btn--primary">Reserve a Table</a>
+        <a href="/menu" class="btn btn--brass-outline">See the Menus</a>
+      </div>
+    </div>
+    <figure class="lp-hero-photo">
+      <img src="/assets/img/gallery/DSC_0648.webp" alt="A pink, foam-topped cocktail in a coupe glass on a wood table at The Ivy" width="1024" height="1438" fetchpriority="high">
+    </figure>
+  </div>
+</section>
+
+<section class="lp-facts" aria-label="Happy hour at a glance">
+  <div class="wrap">
+    <dl class="lp-facts-grid">
+      <div><dt>3 to 6pm</dt><dd>Monday to Thursday</dd></div>
+      <div><dt>$1 off</dt><dd>draft, cans and bottles</dd></div>
+      <div><dt>$2 off</dt><dd>wine</dd></div>
+      <div><dt>$3 off</dt><dd>cocktails</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="lp-sec" id="weeknights">
+  <div class="wrap">
+    <div class="lp-head">
+      <span class="eyebrow">Every Weeknight</span>
+      <h2>A named deal for every night</h2>
+      <p>Happy hour is where the evening starts. Each weeknight also has its own dine-in special and a $5 beer from a featured brewery.</p>
+    </div>
+    <div class="lp-cards">
+      <div class="lp-card">
+        <span class="eyebrow">Monday</span>
+        <h3>Monday Night Pizza</h3>
+        <p>50% off pizza with the purchase of a drink.</p>
+        <p>$5 Lagunitas beers.</p>
+      </div>
+      <div class="lp-card">
+        <span class="eyebrow">Tuesday</span>
+        <h3>Wing Fling Tuesday</h3>
+        <p>6 wings for $10.</p>
+        <p>$5 Three Floyds beers.</p>
+      </div>
+      <div class="lp-card">
+        <span class="eyebrow">Wednesday</span>
+        <h3>KromBurger Night</h3>
+        <p>$15 burgers. Trivia from 7 to 9pm, hosted by Geeks Who Drink.</p>
+        <p>$5 Krombacher.</p>
+      </div>
+      <div class="lp-card">
+        <span class="eyebrow">Thursday</span>
+        <h3>Nacho Average Thursday</h3>
+        <p>$10 nachos and quesadillas, proteins extra.</p>
+        <p>$5 Half Acre drafts.</p>
+      </div>
+    </div>
+    <p class="lp-note">Weeknight specials are dine-in only. Add-ons are extra.</p>
+  </div>
+</section>
+
+<section class="lp-band">
+  <div class="wrap">
+    <span class="eyebrow">Weekends</span>
+    <h2>Friday and Saturday: Night Caps</h2>
+    <p>10pm to midnight, $10 signature cocktails, normally $15. Add-ons are extra.</p>
+  </div>
+</section>
+
+<section class="lp-sec lp-sec--alt" id="visit">
+  <div class="wrap">
+    <div class="lp-head">
+      <span class="eyebrow">Plan Your Visit</span>
+      <h2>When and where</h2>
+    </div>
+    <div class="lp-two">
+      <div>
+        <h3>Happy hour days</h3>
+        <table class="lp-hours">
+          <tr><th scope="row">Monday</th><td>3pm to 11pm</td></tr>
+          <tr><th scope="row">Tuesday</th><td>3pm to 11pm</td></tr>
+          <tr><th scope="row">Wednesday</th><td>3pm to 11pm</td></tr>
+          <tr><th scope="row">Thursday</th><td>11am to 11pm</td></tr>
+        </table>
+        <p class="lp-hours-note">Happy hour is 3 to 6pm. The kitchen closes at 10pm. See all <a class="lp-link" href="/#hours">hours and holiday closures</a>.</p>
+      </div>
+      <div>
+        <h3>Find us</h3>
+        <address>1625 W Irving Park Rd<br>Chicago, IL 60613<br>Three blocks from Wrigley Field</address>
+        <p class="lp-small"><a href="tel:+17737998160">(773) 799-8160</a></p>
+        <p>We hold a mix of reservations and walk-in seating. Reservations are recommended for parties of six or more. Street parking is available along Irving Park Rd and the side streets.</p>
+        <p class="lp-small">Planning a bigger group? See <a href="/private-events">private events</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-sec lp-faq" id="faq">
+  <div class="wrap">
+    <div class="lp-head">
+      <span class="eyebrow">Questions</span>
+      <h2>Happy hour, answered</h2>
+    </div>
+    <div class="faq-list">
+      {faqs.map((f) => (
+        <details class="faq-item">
+          <summary>{f.q}</summary>
+          <p set:html={linkify(f.a)}></p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="lp-closing">
+  <div class="wrap">
+    <span class="eyebrow">See You at 3</span>
+    <h2>Grab a seat.</h2>
+    <p>Request a table or just walk in. Happy hour starts the moment we open Monday to Wednesday.</p>
+    <div class="lp-actions">
+      <a href="/#reserve" class="btn btn--primary">Reserve a Table</a>
+      <a href="tel:+17737998160" class="btn btn--brass-outline">Call (773) 799-8160</a>
+    </div>
+  </div>
+</section>
+
+</Layout>

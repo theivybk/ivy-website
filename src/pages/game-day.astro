@@ -1,0 +1,268 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// One list feeds both the visible FAQ and the FAQPage structured data, so they cannot drift apart.
+// Answers are plain text; [text](/path) becomes a link on the page and plain text in the structured data.
+const faqs = [
+    {
+      "q": "Where can I watch the Bears in Lakeview?",
+      "a": "At The Ivy, 1625 W Irving Park Rd. There are TVs throughout the bar and dining room, free Bears Bingo at the bar during Bears games, and a kitchen serving pizza, burgers and wings. Game days fill up fast, so [request a table](/#reserve) ahead."
+    },
+    {
+      "q": "How does Bears Bingo work?",
+      "a": "Ask for a free bingo card at the bar during a Bears game. The first bingo wins a $100 Ivy gift card, the second wins $50, and the third and fourth win $25 each."
+    },
+    {
+      "q": "Where can I watch IU football in Chicago?",
+      "a": "The Ivy shows IU games on every screen and runs a Hoosier menu on IU game days: the Hoosierita for $15, the Hoosier Pizza for $27 and Upland Hoosier Gameday Lager for $7. 15% of Hoosier menu sales goes to the IUAA Chicago Chapter Scholarship Fund."
+    },
+    {
+      "q": "Are you close to Wrigley Field?",
+      "a": "Yes, we are three blocks away at 1625 W Irving Park Rd. Grab pizza and a drink before first pitch, or come by after a game or concert."
+    },
+    {
+      "q": "Do you take reservations on game days?",
+      "a": "Reservations are recommended on game days and concert nights, since we fill up fast. We hold a mix of reservations and walk-in seating at the bar and in the dining room. [Request a table](/#reserve) or call (773) 799-8160."
+    },
+    {
+      "q": "What time do you open on game days?",
+      "a": "We open at 11am Thursday through Sunday and at 3pm Monday through Wednesday. The kitchen closes at 10pm Sunday to Thursday and at midnight on Friday and Saturday."
+    },
+    {
+      "q": "Is there parking near The Ivy?",
+      "a": "Street parking is available along Irving Park Rd and the surrounding side streets. On Cubs game days, budget extra time or use a rideshare."
+    },
+    {
+      "q": "Can we host a watch party or a fantasy draft?",
+      "a": "Yes. The Gathering Room has a 98-inch TV, and the Ivy Room has TVs and a dry bar. See [private events](/private-events)."
+    }
+  ];
+
+const linkify = (t) => t
+  .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
+  .replace('(773) 799-8160', '<a href="tel:+17737998160">(773) 799-8160</a>');
+const plain = (t) => t.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+
+const pageUrl = 'https://theivybk.com/game-day';
+
+const restaurantLd = {
+  "@type": ["Restaurant", "BarOrPub"],
+  "name": "The Ivy Bar and Kitchen",
+  "url": "https://theivybk.com/",
+  "telephone": "+17737998160",
+  "priceRange": "$$",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "1625 W Irving Park Rd",
+    "addressLocality": "Chicago",
+    "addressRegion": "IL",
+    "postalCode": "60613",
+    "addressCountry": "US"
+  },
+  "areaServed": ["Lakeview, Chicago", "Chicago, IL"],
+  "geo": { "@type": "GeoCoordinates", "latitude": 41.9540801, "longitude": -87.6700182 },
+  "hasMap": "https://www.google.com/maps?cid=15165809700464267913",
+  "sameAs": [
+    "https://www.instagram.com/theivybk/",
+    "https://www.facebook.com/p/The-Ivy-Bar-and-Kitchen-61587359361446/",
+    "https://www.google.com/maps?cid=15165809700464267913"
+  ],
+  "amenityFeature": [
+    { "@type": "LocationFeatureSpecification", "name": "Televisions", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Rooftop Seating", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Full Bar", "value": true }
+  ]
+};
+
+const faqLd = {
+  "@type": "FAQPage",
+  "mainEntity": faqs.map((f) => ({
+    "@type": "Question",
+    "name": f.q,
+    "acceptedAnswer": { "@type": "Answer", "text": plain(f.a) }
+  }))
+};
+
+const breadcrumbLd = {
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "The Ivy Bar and Kitchen", "item": "https://theivybk.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Game Day", "item": pageUrl }
+  ]
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [restaurantLd, faqLd, breadcrumbLd]
+};
+---
+<Layout
+  title="Game Day Sports Bar in Lakeview, Chicago | The Ivy"
+  description="Sports bar in Lakeview, Chicago, three blocks from Wrigley Field. Free Bears Bingo, IU game days with a Hoosier menu, and TVs throughout the bar and dining room."
+  ogTitle="Game Day Sports Bar in Lakeview, Chicago | The Ivy Bar and Kitchen"
+  ogDescription="Free Bears Bingo, a Hoosier menu on IU game days and TVs throughout the bar and dining room. Three blocks from Wrigley Field."
+  ogImage="https://theivybk.com/assets/img/gallery/main-bar-game-day.webp"
+  canonicalPath="/game-day"
+  jsonLd={jsonLd}
+  active="none"
+  navCtaLabel="Reserve a Table"
+  navCtaHref="/#reserve"
+>
+<Fragment slot="head">
+  <link rel="stylesheet" href="/assets/css/landing.css">
+  <link rel="preload" as="image" href="/assets/img/gallery/main-bar-game-day.webp" fetchpriority="high">
+</Fragment>
+
+<section class="lp-hero" style="--hero-img:url('/assets/img/gallery/main-bar-game-day.webp'); --hero-pos:center 35%;">
+  <div class="wrap">
+    <span class="eyebrow">Game Day &middot; Lakeview, Chicago</span>
+    <h1>Game day, three blocks from Wrigley Field.</h1>
+    <p class="lead">TVs throughout the bar and dining room. Free Bears Bingo with gift-card prizes, a Hoosier menu on IU game days, and pizza and burgers from a real kitchen.</p>
+    <div class="lp-actions">
+      <a href="/#reserve" class="btn btn--primary">Reserve a Table</a>
+      <a href="/#gameday" class="btn btn--brass-outline">See This Week's Game</a>
+    </div>
+  </div>
+</section>
+
+<section class="lp-facts" aria-label="Game day at a glance">
+  <div class="wrap">
+    <dl class="lp-facts-grid">
+      <div><dt>Every screen</dt><dd>TVs in the bar and dining room</dd></div>
+      <div><dt>Free</dt><dd>Bears Bingo cards at the bar</dd></div>
+      <div><dt>$30</dt><dd>Game Day Bucket: 5 Angry Orchard or 5 Sun Cruiser</dd></div>
+      <div><dt>15%</dt><dd>of Hoosier menu sales to the IUAA Chicago Chapter Scholarship Fund</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="lp-sec" id="bears">
+  <div class="wrap">
+    <div class="lp-head">
+      <span class="eyebrow">Bears Games</span>
+      <h2>Bears Bingo and Game Day Buckets</h2>
+      <p>Ask for a free bingo card at the bar during any Bears game. We post each week's game, kickoff time and prize in the <a href="/#gameday">Game Day section</a> of the homepage.</p>
+    </div>
+    <div class="lp-cards lp-cards--2">
+      <div class="lp-card">
+        <span class="eyebrow">Free to play</span>
+        <h3>Bears Bingo</h3>
+        <p>Free cards at the bar. Bingo winners take home Ivy gift cards.</p>
+        <ul class="lp-prizes">
+          <li><span>First bingo</span><strong>$100</strong></li>
+          <li><span>Second bingo</span><strong>$50</strong></li>
+          <li><span>Third bingo</span><strong>$25</strong></li>
+          <li><span>Fourth bingo</span><strong>$25</strong></li>
+        </ul>
+      </div>
+      <div class="lp-card">
+        <span class="eyebrow">Every Bears game</span>
+        <h3>Game Day Buckets</h3>
+        <p>5 Angry Orchard or 5 Sun Cruiser for $30.</p>
+        <p>Pair one with a pizza for the table: Chicago Tavern, cut in squares, or Detroit Pan, with crispy corners.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-sec lp-sec--alt" id="iu">
+  <div class="wrap">
+    <div class="lp-head">
+      <span class="eyebrow">Chicago Hoosiers</span>
+      <h2>IU game days at The Ivy</h2>
+      <p>IU games go on every screen and the Hoosier menu comes out. 15% of Hoosier menu sales goes to the IUAA Chicago Chapter Scholarship Fund.</p>
+    </div>
+    <ul class="lp-menu">
+      <li>
+        <span class="name">Hoosierita</span><span class="price">$15</span>
+        <p>Tequila, Sarti, lime and agave, with an Aperol float.</p>
+      </li>
+      <li>
+        <span class="name">Hoosier Pizza</span><span class="price">$27</span>
+        <p>Tavern-style with red sauce, chopped pepperoni, green peppers and onions.</p>
+      </li>
+      <li>
+        <span class="name">Upland Hoosier Gameday Lager</span><span class="price">$7</span>
+        <p>16 oz can.</p>
+      </li>
+    </ul>
+    <p class="lp-note">Hoosier menu on IU game days. Check the <a class="lp-link" href="/#gameday">Game Day section</a> of the homepage for the next game.</p>
+  </div>
+</section>
+
+<!-- Big Game Sunday (Feb 14, 2027): remove this section after the game, along with /big-game. -->
+<section class="lp-sec" id="big-game">
+  <div class="wrap">
+    <div class="lp-head">
+      <span class="eyebrow">Sunday, February 14 &middot; Kickoff 5:30 PM</span>
+      <h2>Big Game Sunday</h2>
+      <p>Watch the big game with a buffet of tavern pizza, wings, fries, Caesar salad and dessert, $55 per person plus tax and 20% gratuity. Tables go fast, so book ahead.</p>
+    </div>
+    <div class="lp-actions" style="justify-content:center;">
+      <a href="/big-game" class="btn btn--primary">Reserve for the Big Game</a>
+    </div>
+  </div>
+</section>
+
+<section class="lp-sec lp-sec--alt" id="wrigley">
+  <div class="wrap">
+    <div class="lp-head">
+      <span class="eyebrow">Near Wrigley Field</span>
+      <h2>Before first pitch, or after the show</h2>
+    </div>
+    <div class="lp-two">
+      <div>
+        <h3>Three blocks away</h3>
+        <p>We are at 1625 W Irving Park Rd, three blocks from Wrigley Field. Grab a pizza and a drink before a Cubs game or a concert, or come by afterward. Game days and concert nights fill up fast, so reserve ahead.</p>
+        <p class="lp-small">Street parking is available along Irving Park Rd and the side streets. On Cubs game days, budget extra time or take a rideshare.</p>
+      </div>
+      <div>
+        <h3>Open early, kitchen late</h3>
+        <p>We open at 11am Thursday through Sunday and at 3pm Monday through Wednesday. The kitchen closes at 10pm Sunday to Thursday and at midnight on Friday and Saturday.</p>
+        <p class="lp-small">See all <a href="/#hours">hours and holiday closures</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-band" id="watch-party">
+  <div class="wrap">
+    <span class="eyebrow">Private Events</span>
+    <h2>Hosting a watch party or a draft?</h2>
+    <p>The Gathering Room has a 98-inch TV. The Ivy Room has TVs and a dry bar. Both are available for private events, along with the rooftop and a full buyout.</p>
+    <div class="lp-actions">
+      <a href="/private-events" class="btn btn--brass-outline">Plan a Private Event</a>
+    </div>
+  </div>
+</section>
+
+<section class="lp-sec lp-sec--alt lp-faq" id="faq">
+  <div class="wrap">
+    <div class="lp-head">
+      <span class="eyebrow">Questions</span>
+      <h2>Game day, answered</h2>
+    </div>
+    <div class="faq-list">
+      {faqs.map((f) => (
+        <details class="faq-item">
+          <summary>{f.q}</summary>
+          <p set:html={linkify(f.a)}></p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="lp-closing">
+  <div class="wrap">
+    <span class="eyebrow">Reserve Ahead</span>
+    <h2>Save your spot for kickoff.</h2>
+    <p>Game days fill up fast. Request a table, or call us and we'll take care of you.</p>
+    <div class="lp-actions">
+      <a href="/#reserve" class="btn btn--primary">Reserve a Table</a>
+      <a href="tel:+17737998160" class="btn btn--brass-outline">Call (773) 799-8160</a>
+    </div>
+  </div>
+</section>
+
+</Layout>

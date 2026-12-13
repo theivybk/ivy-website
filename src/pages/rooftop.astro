@@ -1,0 +1,256 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// WINTER (owner, Dec 2026): the rooftop is closed for the season. In spring: remove the .lp-season banner,
+// drop the "in season" wording, put openingHoursSpecification back on containsPlace (see git history of this file).
+
+// One list feeds both the visible FAQ and the FAQPage structured data, so they cannot drift apart.
+// Answers are plain text; [text](/path) becomes a link on the page and plain text in the structured data.
+const faqs = [
+    {
+      "q": "What are the rooftop hours at The Ivy?",
+      "a": "The rooftop is closed for the winter and reopens when the weather warms up. In season it is open Monday through Thursday 5 to 10pm, Friday 5 to 11pm, Saturday 11am to 11pm and Sunday 11am to 10pm, weather permitting. Call (773) 799-8160 to check before you head over."
+    },
+    {
+      "q": "Is the rooftop 21 and over?",
+      "a": "Yes. Our rooftop bar is 21 and over. The main dining room and downstairs bar welcome all ages."
+    },
+    {
+      "q": "Where is the rooftop?",
+      "a": "On the second floor of The Ivy, 1625 W Irving Park Rd, Chicago, IL 60613, in Lakeview and three blocks from Wrigley Field."
+    },
+    {
+      "q": "Is the rooftop open when it rains or is cold?",
+      "a": "The rooftop is closed for the winter. In season it is open weather permitting, so call (773) 799-8160 and we'll tell you whether it is open."
+    },
+    {
+      "q": "Can we watch the game on the rooftop?",
+      "a": "In season, yes: there are TVs on the rooftop as well as in the dining room and bar. While the rooftop is closed for the winter, the game is on downstairs. Game days fill up fast, so [request a table](/#reserve) ahead."
+    },
+    {
+      "q": "Can a large group sit together on the rooftop?",
+      "a": "On the rooftop we can't combine tables for groups larger than 4, so larger parties may be seated at nearby tables. For a party of 9 or more, see [private events](/private-events)."
+    },
+    {
+      "q": "Can I book the rooftop for a private event?",
+      "a": "Yes. The Ivy Rooftop gives you private use of our rooftop bar, and The Ivy Bundle adds our dedicated event space. We host groups from 10 to 100 or more with no room rental or setup fees. Send an inquiry on the [private events](/private-events) page."
+    }
+  ];
+
+const linkify = (t) => t
+  .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
+  .replace('(773) 799-8160', '<a href="tel:+17737998160">(773) 799-8160</a>');
+const plain = (t) => t.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+
+const pageUrl = 'https://theivybk.com/rooftop';
+
+const restaurantLd = {
+  "@type": ["Restaurant", "BarOrPub"],
+  "name": "The Ivy Bar and Kitchen",
+  "url": "https://theivybk.com/",
+  "telephone": "+17737998160",
+  "priceRange": "$$",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "1625 W Irving Park Rd",
+    "addressLocality": "Chicago",
+    "addressRegion": "IL",
+    "postalCode": "60613",
+    "addressCountry": "US"
+  },
+  "areaServed": ["Lakeview, Chicago", "Chicago, IL"],
+  "geo": { "@type": "GeoCoordinates", "latitude": 41.9540801, "longitude": -87.6700182 },
+  "hasMap": "https://www.google.com/maps?cid=15165809700464267913",
+  "sameAs": [
+    "https://www.instagram.com/theivybk/",
+    "https://www.facebook.com/p/The-Ivy-Bar-and-Kitchen-61587359361446/",
+    "https://www.google.com/maps?cid=15165809700464267913"
+  ],
+  "amenityFeature": [
+    { "@type": "LocationFeatureSpecification", "name": "Rooftop Seating", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Outdoor Seating", "value": true }
+  ],
+  "containsPlace": {
+    "@type": "Place",
+    "name": "The Ivy Rooftop",
+    "description": "Second-floor rooftop bar, 21 and over. Closed for the winter; open weather permitting in season."
+  }
+};
+
+const faqLd = {
+  "@type": "FAQPage",
+  "mainEntity": faqs.map((f) => ({
+    "@type": "Question",
+    "name": f.q,
+    "acceptedAnswer": { "@type": "Answer", "text": plain(f.a) }
+  }))
+};
+
+const breadcrumbLd = {
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "The Ivy Bar and Kitchen", "item": "https://theivybk.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Rooftop", "item": pageUrl }
+  ]
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [restaurantLd, faqLd, breadcrumbLd]
+};
+---
+<Layout
+  title="Rooftop Bar in Lakeview, Chicago (21+) | The Ivy"
+  description="Second-floor rooftop bar in Lakeview, Chicago, three blocks from Wrigley Field. 21 and over, with TVs and its own bar. Closed for winter; open in season."
+  ogTitle="Rooftop Bar in Lakeview, Chicago | The Ivy Bar and Kitchen"
+  ogDescription="A second-floor rooftop bar in Lakeview with string lights, greenery and TVs for the game. 21 and over. Closed for the winter, back in season."
+  ogImage="https://theivybk.com/assets/img/gallery/ivy-rooftop-string-lights.webp"
+  canonicalPath="/rooftop"
+  jsonLd={jsonLd}
+  active="none"
+  navCtaLabel="Reserve a Table"
+  navCtaHref="/#reserve"
+>
+<Fragment slot="head">
+  <link rel="stylesheet" href="/assets/css/landing.css">
+  <link rel="preload" as="image" href="/assets/img/gallery/ivy-rooftop-string-lights.webp" fetchpriority="high">
+</Fragment>
+
+<section class="lp-hero" style="--hero-img:url('/assets/img/gallery/ivy-rooftop-string-lights.webp'); --hero-pos:center 40%;">
+  <div class="wrap">
+    <span class="eyebrow">The Rooftop &middot; Lakeview, Chicago</span>
+    <h1>Drinks up on the rooftop.</h1>
+    <p class="lead">A second-floor rooftop bar with string lights, greenery, TVs for the game and a bar of its own. Open in season, weather permitting, 21 and over, three blocks from Wrigley Field.</p>
+    <div class="lp-actions">
+      <a href="#hours" class="btn btn--primary">See Rooftop Hours</a>
+      <a href="/private-events" class="btn btn--brass-outline">Book It for an Event</a>
+    </div>
+  </div>
+</section>
+
+<section class="lp-season" aria-label="Rooftop season">
+  <div class="wrap">
+    <p><strong>The rooftop is closed for the winter.</strong> It reopens when the weather warms up. Downstairs, the bar and dining room are open with the game on. <a href="/#reserve">Reserve a table</a> or call <a href="tel:+17737998160">(773) 799-8160</a>.</p>
+  </div>
+</section>
+
+<section class="lp-facts" aria-label="The rooftop at a glance">
+  <div class="wrap">
+    <dl class="lp-facts-grid">
+      <div><dt>21+</dt><dd>adults only on the rooftop</dd></div>
+      <div><dt>5pm</dt><dd>opening time Monday to Friday, in season</dd></div>
+      <div><dt>11am</dt><dd>opening time Saturday and Sunday, in season</dd></div>
+      <div><dt>Private</dt><dd>book the whole rooftop for an event</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="lp-sec" id="hours">
+  <div class="wrap">
+    <div class="lp-head">
+      <span class="eyebrow">Hours</span>
+      <h2>Rooftop hours, in season</h2>
+      <p>Closed for the winter. In season the rooftop is open weather permitting. Call <a href="tel:+17737998160">(773) 799-8160</a> to check before you head over.</p>
+    </div>
+    <div class="lp-two">
+      <div>
+        <table class="lp-hours">
+          <tr><th scope="row">Monday to Thursday</th><td>5pm to 10pm</td></tr>
+          <tr><th scope="row">Friday</th><td>5pm to 11pm</td></tr>
+          <tr><th scope="row">Saturday</th><td>11am to 11pm</td></tr>
+          <tr><th scope="row">Sunday</th><td>11am to 10pm</td></tr>
+        </table>
+        <p class="lp-hours-note">The downstairs bar and dining room keep their own hours. See all <a class="lp-link" href="/#hours">hours and holiday closures</a>.</p>
+      </div>
+      <div>
+        <h3>Where it is</h3>
+        <address>1625 W Irving Park Rd<br>Chicago, IL 60613<br>Second floor, three blocks from Wrigley Field</address>
+        <p class="lp-small">Street parking is available along Irving Park Rd and the side streets. On Cubs game days, budget extra time or take a rideshare.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-sec lp-sec--alt" id="good-to-know">
+  <div class="wrap">
+    <div class="lp-head">
+      <span class="eyebrow">Good to Know</span>
+      <h2>Before you head up</h2>
+    </div>
+    <div class="lp-cards lp-cards--3">
+      <div class="lp-card">
+        <span class="eyebrow">Who it's for</span>
+        <h3>Adults only</h3>
+        <p>The rooftop is 21 and over. The main dining room and downstairs bar welcome all ages.</p>
+      </div>
+      <div class="lp-card">
+        <span class="eyebrow">Seating</span>
+        <h3>Groups of 4</h3>
+        <p>We can't combine rooftop tables for more than 4 guests, so larger parties may be seated at nearby tables. Party of 9 or more? See <a href="/private-events">private events</a>.</p>
+      </div>
+      <div class="lp-card">
+        <span class="eyebrow">The game</span>
+        <h3>TVs up top</h3>
+        <p>In season, TVs on the rooftop as well as in the dining room and bar. Game days and concert nights fill up fast, so <a href="/#reserve">request a table</a> ahead.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-sec" id="photos">
+  <div class="wrap">
+    <div class="lp-photos">
+      <img src="/assets/img/gallery/DSC_1103.webp" alt="Guests sitting at the rooftop bar at The Ivy, with hanging plants and string lights above" width="1024" height="684" loading="lazy">
+      <img src="/assets/img/gallery/DSC_0785.webp" alt="Cocktails lined up on the rooftop bar rail at The Ivy, with patio tables and trees behind" width="1024" height="683" loading="lazy">
+      <img src="/assets/img/gallery/DSC_0999.webp" alt="A rooftop table at The Ivy set with a small vase of pink and white flowers" width="1024" height="683" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section class="lp-band" id="private">
+  <div class="wrap">
+    <span class="eyebrow">Private Events</span>
+    <h2>Have the rooftop to yourselves</h2>
+    <p>The Ivy Rooftop gives your group private use of the rooftop bar. The Ivy Bundle adds our dedicated event space. For 10 to 100+ guests, with no room rental or setup fees.</p>
+    <div class="lp-actions">
+      <a href="/private-events" class="btn btn--brass-outline">Plan a Private Event</a>
+    </div>
+  </div>
+</section>
+
+<section class="lp-sec lp-sec--alt lp-faq" id="faq">
+  <div class="wrap">
+    <div class="lp-head">
+      <span class="eyebrow">Questions</span>
+      <h2>The rooftop, answered</h2>
+    </div>
+    <div class="faq-list">
+      {faqs.map((f) => (
+        <details class="faq-item">
+          <summary>{f.q}</summary>
+          <p set:html={linkify(f.a)}></p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="lp-closing">
+  <div class="wrap">
+    <span class="eyebrow">Closed for the Winter</span>
+    <h2>Warm up downstairs.</h2>
+    <p>The rooftop is closed for the season, but the bar and dining room are open with the game on. Call us any time to ask when the rooftop reopens.</p>
+    <div class="lp-actions">
+      <a href="tel:+17737998160" class="btn btn--primary">Call (773) 799-8160</a>
+      <a href="/#reserve" class="btn btn--brass-outline">Reserve a Table</a>
+    </div>
+  </div>
+</section>
+
+</Layout>
+
+<style>
+  .lp-season { background: var(--brick, #B0441E); color: var(--cream); padding: var(--sp-5) 0; text-align: center; }
+  .lp-season p { margin: 0 auto; max-width: 720px; color: var(--cream); }
+  .lp-season a { color: var(--cream); border-bottom: 1px solid var(--brass-light); }
+</style>
