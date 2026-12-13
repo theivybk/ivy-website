@@ -105,6 +105,11 @@ function buildHostSheet({ date, reservations, calendarItems, minReservations }) 
   const extras = (calendarItems || []).filter((e) => e && e.summary);
 
   const heads = [];
+  // Bookings made on /big-game carry this tag in their notes (BIG_GAME_PACKAGE in server.cjs).
+  const buffet = rows.filter((r) => /^BIG GAME BUFFET/.test(cleanNote(r.notes)));
+  if (buffet.length) {
+    heads.push('Big Game buffet: ' + buffet.length + (buffet.length === 1 ? ' table, ' : ' tables, ') + buffet.reduce((n, r) => n + partyOf(r), 0) + ' guests ($55 per person).');
+  }
   const peak = groups.slice().sort((a, b) => b.guests - a.guests)[0];
   if (peak && peak.rows.length >= 3) {
     heads.push(peak.time + ': ' + peak.rows.length + ' tables, ' + peak.guests + ' guests arriving together.');

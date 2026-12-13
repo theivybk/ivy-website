@@ -1072,6 +1072,18 @@ const CLOSED_DATES = new Map([
   ['2027-01-01', "We're not taking online reservations for that date. Please call us at (773) 799-8160."],
 ]);
 
+// Big Game Sunday buffet (owner, 2026-12-13): $55 per person, booked from /big-game only.
+// That page sends package=big-game-buffet; the booking is pinned to the game date and its notes start
+// with bigGameTag(), so the notification, the guest's confirmation, the calendar event and the host sheet
+// (hostsheet.cjs counts "BIG GAME BUFFET") all show it is a buffet booking. No database change needed.
+// Staff send each tagged party a Toast invoice by hand (owner, 2026-12-13); the guest sees the same tag in their confirmation.
+const BIG_GAME_PACKAGE = { id: 'big-game-buffet', date: '2027-02-14', invoiceDue: '2027-02-07' };
+// Booked on or before Feb 7: invoice due Feb 7. Booked after: due on receipt (owner, 2026-12-13).
+function bigGameTag(todayChicago) {
+  const due = todayChicago > BIG_GAME_PACKAGE.invoiceDue ? 'due on receipt' : 'due Feb 7';
+  return 'BIG GAME BUFFET: $55 per person + tax + 20% gratuity, invoice ' + due + ', non-refundable';
+}
+
 // Parses "7:30 PM" (as produced by the reservation form's time <select>) into { hour24, minute }.
 function parseTime12h(timeStr) {
   const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec((timeStr || '').trim());
@@ -1472,7 +1484,7 @@ async function handleReservation(req, res) {
   const date = label(data.date);
   const time = label(data.time);
   const partySize = label(data.party_size);
-  const notes = label(data.notes);
+  let notes = label(data.notes);
 
   if (fullName === '—' || phone === '—' || email === '—' || date === '—' || time === '—' || partySize === '—') {
     res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -1505,6 +1517,10 @@ async function handleReservation(req, res) {
   }
   if (CLOSED_DATES.has(date)) {
     return bad(400, CLOSED_DATES.get(date), 'closed date');
+  }
+  if (data.package === BIG_GAME_PACKAGE.id) {
+    if (date !== BIG_GAME_PACKAGE.date) return bad(400, 'The Big Game buffet is on Sunday, February 14 only.', 'big game date');
+    notes = bigGameTag(todayChicago) + (notes === '—' ? '' : ' · ' + notes);
   }
 
   const parsedTime = parseTime12h(time);

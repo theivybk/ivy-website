@@ -1,0 +1,289 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// Big Game Sunday buffet, Sun Feb 14 2027 (owner, 2026-12-13): $55 per person, tax and gratuity not included;
+// tavern pizza, wings, fries, Caesar salad and dessert (Caesar added 2026-12-13). Say "Big Game", never the NFL's trademarked name.
+// Bookings from this page send package=big-game-buffet; server.cjs (BIG_GAME_PACKAGE) pins them to Feb 14
+// and tags the notes so the host sheet counts buffet guests. Payment (owner, 2026-12-13): staff send each party a Toast
+// invoice by hand for $55 x guests plus tax and a 20% tip, due Sun Feb 7 (a week before; bookings after Feb 7 pay on receipt), non-refundable. Arrival times 3:00-6:00 PM are a draft choice.
+const GAME_DATE = '2027-02-14';
+const ARRIVALS = ['3:00 PM', '3:30 PM', '4:00 PM', '4:30 PM', '5:00 PM', '5:30 PM', '6:00 PM'];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FoodEvent",
+  "name": "Big Game Sunday Buffet at The Ivy",
+  "description": "Watch the big game at The Ivy Bar and Kitchen in Lakeview, Chicago. Buffet of Chicago tavern pizza, wings, fries, Caesar salad and dessert, $55 per person plus tax and 20% gratuity, prepaid by invoice.",
+  "startDate": "2027-02-14T17:30:00-06:00",
+  "eventStatus": "https://schema.org/EventScheduled",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "image": ["https://theivybk.com/assets/img/biggame/og.jpg"],
+  "location": {
+    "@type": "Restaurant",
+    "name": "The Ivy Bar and Kitchen",
+    "telephone": "+17737998160",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "1625 W Irving Park Rd",
+      "addressLocality": "Chicago",
+      "addressRegion": "IL",
+      "postalCode": "60613",
+      "addressCountry": "US"
+    }
+  },
+  "offers": {
+    "@type": "Offer",
+    "name": "Big Game buffet, per person",
+    "price": "55",
+    "priceCurrency": "USD",
+    "url": "https://theivybk.com/big-game",
+    "availability": "https://schema.org/InStock"
+  },
+  "organizer": { "@type": "Organization", "name": "The Ivy Bar and Kitchen", "url": "https://theivybk.com" }
+};
+---
+<Layout
+  title="Big Game Sunday Buffet, Feb 14 | The Ivy, Lakeview Chicago"
+  description="Watch the big game at The Ivy in Lakeview on Sunday, February 14. Buffet of tavern pizza, wings, fries, Caesar salad and dessert, $55 per person plus tax and gratuity. Reserve your table."
+  ogTitle="Big Game Sunday at The Ivy: $55 Buffet"
+  ogDescription="Tavern pizza, wings, fries, Caesar salad and dessert on Sunday, February 14. Kickoff 5:30 PM. Reserve your table."
+  ogImage="https://theivybk.com/assets/img/biggame/og.jpg"
+  canonicalPath="/big-game"
+  jsonLd={jsonLd}
+  active="none"
+  navCtaLabel="Reserve a Table"
+  navCtaHref="#reserve"
+>
+<Fragment slot="head">
+  <link rel="preload" as="image" href="/assets/img/biggame/dining.webp" fetchpriority="high">
+</Fragment>
+
+<section class="bg-hero">
+  <div class="wrap">
+    <span class="eyebrow">Sunday, February 14 &middot; Kickoff 5:30 PM</span>
+    <h1>Big Game Sunday</h1>
+    <p>Tavern pizza, wings, fries, Caesar salad and dessert, with the game on the TVs in the bar and dining room. One price, all game long.</p>
+    <div class="hero-actions">
+      <a href="#reserve" class="btn btn--primary">Reserve a Table</a>
+      <a href="tel:+17737998160" class="btn btn--brass-outline">Call (773) 799-8160</a>
+    </div>
+  </div>
+</section>
+
+<section class="bg-price" aria-label="The buffet at a glance">
+  <div class="wrap bg-price-grid">
+    <div class="bg-price-tag">
+      <span class="bg-price-label">The Buffet</span>
+      <span class="bg-price-amount">$55</span>
+      <span class="bg-price-unit">per person</span>
+      <span class="bg-price-fine">Plus tax and 20% gratuity</span>
+    </div>
+    <ul class="bg-price-list">
+      <li>Chicago tavern pizza</li>
+      <li>Wings</li>
+      <li>Fries</li>
+      <li>Caesar salad</li>
+      <li>Dessert</li>
+    </ul>
+  </div>
+</section>
+
+<section class="bg-food" aria-label="On the buffet">
+  <div class="wrap bg-food-grid">
+    <figure><img src="/assets/img/biggame/pizza.webp" alt="Chicago tavern-style pizza cut in squares on a sheet tray at The Ivy" width="1200" height="780" loading="lazy"><figcaption>Tavern pizza</figcaption></figure>
+    <figure><img src="/assets/img/biggame/wings.webp" alt="Plate of chicken wings with a side of ranch at The Ivy" width="1200" height="794" loading="lazy"><figcaption>Wings</figcaption></figure>
+    <figure><img src="/assets/img/biggame/fries.webp" alt="Plate of fries with ketchup at The Ivy" width="1200" height="746" loading="lazy"><figcaption>Fries</figcaption></figure>
+  </div>
+</section>
+
+<section class="bg-reserve" id="reserve">
+  <div class="wrap bg-reserve-wrap">
+    <div class="section-head">
+      <span class="eyebrow">Sunday, February 14</span>
+      <h2>Reserve your table</h2>
+      <p>Tables go fast on game day. Pick an arrival time and your party size.</p>
+    </div>
+
+    <ol class="bg-steps">
+      <li><strong>Request your table</strong> with the form below.</li>
+      <li><strong>We email you an invoice</strong> for $55 per person plus tax and a 20% gratuity.</li>
+      <li><strong>Pay by Sunday, February 7</strong> to hold your table (book after the 7th and you pay when the invoice arrives). Payment is non-refundable.</li>
+    </ol>
+
+    <form class="reserve-form" id="bg-form" data-guarded>
+      <input type="hidden" name="package" value="big-game-buffet">
+      <input type="hidden" name="date" value={GAME_DATE}>
+      <div class="form-row">
+        <div class="field">
+          <label for="b-name">Full Name<span class="req">*</span></label>
+          <input type="text" id="b-name" name="full_name" required autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="b-phone">Phone<span class="req">*</span></label>
+          <input type="tel" id="b-phone" name="phone" required autocomplete="tel">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="field">
+          <label for="b-email">Email<span class="req">*</span></label>
+          <input type="email" id="b-email" name="email" required autocomplete="email">
+        </div>
+      </div>
+      <div class="hp-field" aria-hidden="true">
+        <label for="b-hp">Leave this field blank</label>
+        <input type="text" id="b-hp" name="hp_note" tabindex="-1" autocomplete="off">
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="b-time">Arrival Time<span class="req">*</span></label>
+          <select id="b-time" name="time" required>
+            <option value="">Select</option>
+            {ARRIVALS.map((t) => <option>{t}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="b-party">Party Size<span class="req">*</span></label>
+          <select id="b-party" name="party_size" required>
+            <option value="">Select</option>
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+            <option>5</option><option>6</option><option>7</option><option>8</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="field">
+          <label for="b-notes">Special Requests <span class="opt">(optional)</span></label>
+          <textarea id="b-notes" name="notes" placeholder="Allergies, seating preference, anything we should know."></textarea>
+        </div>
+      </div>
+      <p class="party-note">$55 per person plus tax and 20% gratuity, invoiced by email and due Sunday, February 7 (due on receipt for bookings after that). Non-refundable. Party of 9 or more? Call us at <a href="tel:+17737998160">(773) 799-8160</a>.</p>
+      <div class="submit-row">
+        <button type="submit" class="btn btn--primary">Request Reservation</button>
+        <p class="submit-note">Requests are sent to <a href="mailto:info@theivybk.com">info@theivybk.com</a> and we'll confirm by email. We'll also add you to our email list; unsubscribe anytime. <a href="/privacy">Privacy Policy</a></p>
+        <p class="submit-error" id="bg-error" hidden></p>
+      </div>
+    </form>
+
+    <div class="form-confirm" id="bg-confirm" hidden>
+      <h2>Booked.</h2>
+      <p id="bg-confirm-text">We'll see you Sunday, February 14. Watch your inbox for your invoice.</p>
+    </div>
+  </div>
+</section>
+
+<section class="bg-where">
+  <div class="wrap">
+    <p><strong>The Ivy Bar and Kitchen</strong> &middot; 1625 W Irving Park Rd, Chicago &middot; <a href="tel:+17737998160">(773) 799-8160</a></p>
+    <p><a href="/menu">See the full menu</a> &middot; <a href="/">Back to the homepage</a></p>
+  </div>
+</section>
+
+<script is:inline>
+  const bgForm = document.getElementById('bg-form');
+  bgForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = Object.fromEntries(new FormData(bgForm).entries());
+    const btn = bgForm.querySelector('button[type="submit"]');
+    const errorEl = document.getElementById('bg-error');
+    btn.disabled = true;
+    errorEl.hidden = true;
+    try {
+      payload.form_token = window.ivyFormToken ? await window.ivyFormToken() : '';
+      const res = await fetch('/api/reserve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const result = await res.json();
+      if (res.ok && result.ok) {
+        const chicagoToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+        const afterDue = chicagoToday > '2027-02-07';
+        if (typeof gtag === 'function') gtag('event', 'reservation_submit', { party_size: payload.party_size, package: 'big-game-buffet' });
+        document.getElementById('bg-confirm-text').textContent = `We'll see you Sunday, February 14 at ${payload.time}, party of ${payload.party_size}. Watch your inbox for your invoice, ${afterDue ? 'due when you receive it' : 'due Sunday, February 7'}.`;
+        bgForm.hidden = true;
+        const ok = document.getElementById('bg-confirm');
+        ok.hidden = false;
+        ok.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        errorEl.textContent = result.error || 'Something went wrong. Please try again or call us.';
+        errorEl.hidden = false;
+      }
+    } catch {
+      errorEl.textContent = 'Something went wrong. Please try again or call us.';
+      errorEl.hidden = false;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+</Layout>
+
+<style is:global>
+  .bg-hero {
+    padding: var(--sp-11) 0 var(--sp-9); text-align: center; color: var(--cream);
+    background: linear-gradient(180deg, rgba(22,48,31,.62), rgba(22,48,31,.92)),
+                url('/assets/img/biggame/dining.webp') center/cover no-repeat;
+  }
+  .bg-hero .eyebrow { color: var(--brass-light); }
+  .bg-hero h1 { color: var(--cream); font-size: var(--fs-6xl); font-style: italic; line-height: var(--lh-snug); margin: var(--sp-3) 0 var(--sp-4); }
+  .bg-hero p { max-width: 560px; margin: 0 auto; color: rgba(245,239,227,.88); }
+  .bg-hero .hero-actions { display: flex; gap: var(--sp-4); justify-content: center; flex-wrap: wrap; margin-top: var(--sp-7); }
+  .bg-hero .btn--primary { background: var(--cream); color: var(--ivy); }
+  .bg-hero .btn--primary:hover { background: var(--brass-light); color: var(--ink); }
+
+  .bg-price { padding: var(--sp-9) 0; background: var(--bg-alt); border-bottom: 1px solid var(--border-hair); }
+  .bg-price-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; max-width: 760px; margin: 0 auto; }
+  .bg-price-tag { text-align: center; padding-right: var(--sp-7); border-right: 1px dashed var(--brass); display: flex; flex-direction: column; align-items: center; }
+  .bg-price-label, .bg-price-unit { font-family: var(--font-ui); font-size: var(--fs-xs); letter-spacing: var(--tr-ui); text-transform: uppercase; color: var(--brass-dark, #8A6A26); }
+  .bg-price-amount { font-family: var(--font-display); font-style: italic; font-size: calc(var(--fs-6xl) * 1.4); line-height: 1; color: var(--ivy); margin: var(--sp-2) 0; }
+  .bg-price-fine { margin-top: var(--sp-3); font-size: var(--fs-xs); color: var(--fg-2); }
+  .bg-price-list { list-style: none; margin: 0; padding: 0 0 0 var(--sp-7); }
+  .bg-price-list li { font-family: var(--font-display); font-style: italic; font-size: var(--fs-2xl); color: var(--ivy); padding: var(--sp-2) 0; border-bottom: 1px solid var(--border-hair); }
+  .bg-price-list li:last-child { border-bottom: 0; }
+
+  .bg-food { padding: var(--sp-9) 0 0; }
+  .bg-food-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-5); }
+  .bg-food figure { margin: 0; }
+  .bg-food img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-sm); display: block; }
+  .bg-food figcaption { margin-top: var(--sp-2); text-align: center; font-family: var(--font-ui); font-size: var(--fs-xs); letter-spacing: var(--tr-ui); text-transform: uppercase; color: var(--fg-2); }
+
+  .bg-reserve { padding: var(--sp-10) 0; }
+  .bg-reserve-wrap { max-width: 640px; margin: 0 auto; }
+  .bg-reserve .section-head { text-align: center; margin-bottom: var(--sp-7); }
+  .bg-reserve .section-head h2 { font-size: var(--fs-4xl); font-style: italic; }
+  .bg-reserve .section-head p { color: var(--fg-2); font-size: var(--fs-sm); }
+  .bg-steps { counter-reset: step; list-style: none; margin: 0 0 var(--sp-7); padding: 0; display: grid; gap: var(--sp-3); }
+  .bg-steps li { counter-increment: step; position: relative; padding: var(--sp-3) var(--sp-4) var(--sp-3) 52px; background: var(--bg-alt); border-radius: var(--r-sm); color: var(--fg-2); font-size: var(--fs-sm); }
+  .bg-steps li::before { content: counter(step); position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 50%; background: var(--ivy); color: var(--cream); font-family: var(--font-ui); font-size: 13px; display: grid; place-items: center; }
+  .bg-steps strong { color: var(--ivy); }
+  #bg-form { background: var(--bg-card); border: 1px solid var(--border-hair); border-radius: var(--r-sm); padding: var(--sp-8); }
+  #bg-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); margin-bottom: var(--sp-5); }
+  #bg-form .form-row.single { grid-template-columns: 1fr; }
+  #bg-form .field label { display: block; font-family: var(--font-ui); font-size: var(--fs-2xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ivy); margin-bottom: var(--sp-2); }
+  #bg-form .field .req { color: var(--brick); margin-left: 2px; }
+  #bg-form .field .opt { font-weight: 400; text-transform: none; color: var(--fg-3); }
+  #bg-form .field input, #bg-form .field select, #bg-form .field textarea {
+    width: 100%; font-family: var(--font-body); font-size: var(--fs-md); color: var(--ink);
+    background: var(--cream-pure); border: 1px solid var(--border-hair); border-radius: var(--r-xs); padding: 12px 14px;
+  }
+  #bg-form .field textarea { min-height: 96px; resize: vertical; }
+  #bg-form .field input:focus, #bg-form .field select:focus, #bg-form .field textarea:focus { outline: 2px solid var(--ivy); outline-offset: 1px; border-color: var(--ivy); }
+  #bg-form .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  #bg-form .party-note { text-align: center; font-size: 13px; color: var(--fg-2); margin: 0 0 var(--sp-6); }
+  #bg-form .party-note a, #bg-form .submit-note a { border-bottom: 1px solid var(--brass); }
+  #bg-form .submit-row { text-align: center; }
+  #bg-form .submit-note { text-align: center; font-size: 12px; color: var(--fg-3); margin-top: var(--sp-4); }
+  #bg-form .submit-error { color: var(--brick); text-align: center; margin-top: var(--sp-3); }
+  #bg-confirm { background: var(--bg-card); border: 1px solid var(--border-hair); border-radius: var(--r-sm); padding: var(--sp-8); text-align: center; }
+  #bg-confirm h2 { font-style: italic; font-size: var(--fs-4xl); }
+  #bg-confirm p { color: var(--fg-2); margin: 0; }
+
+  .bg-where { padding: 0 0 var(--sp-10); text-align: center; color: var(--fg-2); }
+  .bg-where p { margin: var(--sp-2) 0; }
+  .bg-where a { border-bottom: 1px solid var(--brass); }
+
+  @media (max-width: 720px) {
+    .bg-price-grid { grid-template-columns: 1fr; gap: var(--sp-6); }
+    .bg-price-tag { padding: 0 0 var(--sp-6); border-right: 0; border-bottom: 1px dashed var(--brass); }
+    .bg-price-list { padding: 0; text-align: center; }
+    .bg-food-grid { grid-template-columns: 1fr; }
+    #bg-form { padding: var(--sp-6); }
+    #bg-form .form-row { grid-template-columns: 1fr; }
+  }
+</style>
