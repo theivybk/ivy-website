@@ -1069,6 +1069,8 @@ const RESERVATION_HOURS = {
 const CLOSED_DATES = new Map([
   ['2026-12-24', "We're closed on Christmas Eve. Please pick another date."],
   ['2026-12-25', "We're closed on Christmas Day. Please pick another date."],
+  // Paused by the owner 2026-12-14: IU playoff night is full online (126+ booked). Remove this line to reopen.
+  ['2026-12-18', "Online reservations for Friday, December 18 are full. Please call us at (773) 799-8160 and we'll do our best to fit you in."],
   ['2027-01-01', "We're not taking online reservations for that date. Please call us at (773) 799-8160."],
 ]);
 
