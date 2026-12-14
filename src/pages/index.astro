@@ -196,6 +196,20 @@ const jsonLd = {
     <link rel="preload" as="image" href="/assets/img/gallery/DSC_1105.webp" fetchpriority="high">
   </Fragment>
 
+<!-- Big Game Sunday banner (owner, 2026-12-13). Removes itself from Feb 15, 2027 (Chicago date); delete it with /big-game. -->
+<a class="bg-banner" href="/big-game" data-until="2027-02-15">
+  <span class="bg-banner-kicker">Sun, Feb 14 &middot; Kickoff 5:30 PM</span>
+  <span class="bg-banner-main"><strong>Big Game Sunday:</strong> $55 buffet<span class="bg-banner-more"> of tavern pizza, wings, fries, Caesar salad and dessert</span></span>
+  <span class="bg-banner-cta">Reserve &rarr;</span>
+</a>
+<script is:inline>
+  (function () {
+    var el = document.querySelector('.bg-banner[data-until]');
+    var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+    if (el && today >= el.getAttribute('data-until')) el.remove();
+  })();
+</script>
+
 <section class="hero">
   <div class="wrap hero-inner">
     <span class="eyebrow">Lakeview · Chicago</span>
@@ -793,6 +807,20 @@ const jsonLd = {
 </Layout>
 
 <style is:global>
+  /* ── BIG GAME BANNER (remove after Feb 14, 2027) ───── */
+  .bg-banner {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 18px;
+    padding: 12px 20px; background: var(--ivy); color: var(--cream); text-align: center;
+    font-family: var(--font-ui); font-size: var(--fs-sm); line-height: 1.35; text-decoration: none;
+    border-bottom: 2px solid var(--brass);
+  }
+  .bg-banner:hover .bg-banner-cta, .bg-banner:focus-visible .bg-banner-cta { background: var(--brass-light); }
+  .bg-banner:focus-visible { outline: 2px solid var(--brass-light); outline-offset: -4px; }
+  .bg-banner-kicker { color: var(--brass-light); letter-spacing: var(--tr-ui); text-transform: uppercase; font-size: var(--fs-2xs); font-weight: 600; }
+  .bg-banner-main strong { color: var(--cream); }
+  .bg-banner-cta { background: var(--cream); color: var(--ivy); padding: 6px 14px; border-radius: 2px; font-weight: 600; white-space: nowrap; transition: background var(--t-fast, .15s); }
+  @media (max-width: 640px) { .bg-banner-more { display: none; } .bg-banner { padding: 10px 16px; } }
+
   /* ── HERO ───────────────────────────────────────────── */
   .hero {
     position: relative;
