@@ -196,8 +196,8 @@ const jsonLd = {
     <link rel="preload" as="image" href="/assets/img/gallery/DSC_1105.webp" fetchpriority="high">
   </Fragment>
 
-<!-- Big Game Sunday banner (owner, 2026-12-13). Removes itself from Feb 15, 2027 (Chicago date); delete it with /big-game. -->
-<a class="bg-banner" href="/big-game" data-until="2027-02-15">
+<!-- Big Game Sunday banner (owner, 2026-12-13). Hidden before Dec 21, 2026 (owner 2026-12-15: guests booked Feb 14 by mistake for this week's games) and from Feb 15, 2027 (Chicago dates); delete it with /big-game. -->
+<a class="bg-banner" href="/big-game" data-from="2026-12-21" data-until="2027-02-15" hidden>
   <span class="bg-banner-kicker">Sun, Feb 14 &middot; Kickoff 5:30 PM</span>
   <span class="bg-banner-main"><strong>Big Game Sunday:</strong> $55 buffet<span class="bg-banner-more"> of tavern pizza, wings, fries, Caesar salad and dessert</span></span>
   <span class="bg-banner-cta">Reserve &rarr;</span>
@@ -728,6 +728,8 @@ const jsonLd = {
     '2026-12-25': "We're closed on Christmas Day. Please pick another date.",
     // Paused by the owner 2026-12-14 (IU playoff night full online); keep in sync with server.cjs.
     '2026-12-18': "Online reservations for Friday, December 18 are full. Please call us at (773) 799-8160 and we'll do our best to fit you in.",
+    // Paused by the owner 2026-12-15 (Bears game night full online); keep in sync with server.cjs.
+    '2026-12-19': "Online reservations for Saturday, December 19 are full. Please call us at (773) 799-8160 and we'll do our best to fit you in.",
     '2027-01-01': "We're not taking online reservations for that date. Please call us at (773) 799-8160.",
   };
   const updateClosedState = () => {
