@@ -206,7 +206,9 @@ const jsonLd = {
   (function () {
     var el = document.querySelector('.bg-banner[data-until]');
     var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
-    if (el && today >= el.getAttribute('data-until')) el.remove();
+    if (!el) return;
+    if (today >= el.getAttribute('data-until') || today < (el.getAttribute('data-from') || '')) el.remove();
+    else el.removeAttribute('hidden');
   })();
 </script>
 
