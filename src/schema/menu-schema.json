@@ -458,7 +458,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "Krombacher Pils",
-                  "description": "4.8% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -468,7 +467,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "Central Waters Honey Blonde",
-                  "description": "4.6% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -478,7 +476,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "Miller Lite",
-                  "description": "4.2% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "6",
@@ -488,7 +485,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "Modelo Especial",
-                  "description": "4.5% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -498,7 +494,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "3 Floyds Deluxe Lager",
-                  "description": "4.5% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -508,7 +503,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "Upland Hoosier Gameday Lager",
-                  "description": "4.7% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -524,7 +518,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "Middle Brow Yard Work",
-                  "description": "4.0% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -540,7 +533,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "Bell's Oberon Eclipse",
-                  "description": "6.3% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -550,7 +542,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "Cali Squeeze Blood Orange",
-                  "description": "5.4% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -560,7 +551,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "Goose Island 312",
-                  "description": "4.2% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -570,7 +560,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "Lagunitas Little Sumpin' Sumpin'",
-                  "description": "7.5% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -586,7 +575,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "Revolution Fist City",
-                  "description": "5.5% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -602,7 +590,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "3 Floyds Zombie Dust",
-                  "description": "6.5% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -612,7 +599,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "Half Acre Sunset Vallejo",
-                  "description": "6.7% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -628,7 +614,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "Alarmist Le Jus",
-                  "description": "6.0% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -638,7 +623,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "Half Acre Waybird",
-                  "description": "6.5% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -648,7 +632,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "Phase Three Pixel",
-                  "description": "6.5% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -664,7 +647,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "AleSmith Nut Brown Ale",
-                  "description": "5.0% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -680,7 +662,6 @@
                 {
                   "@type": "MenuItem",
                   "name": "Schilling Strawberry Rhubarb Awakening",
-                  "description": "5.2% ABV",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -696,7 +677,7 @@
                 {
                   "@type": "MenuItem",
                   "name": "Guinness Draught",
-                  "description": "20 oz, 4.2% ABV",
+                  "description": "20 oz",
                   "offers": {
                     "@type": "Offer",
                     "price": "8",
