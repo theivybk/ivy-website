@@ -499,6 +499,15 @@
                     "price": "7",
                     "priceCurrency": "USD"
                   }
+                },
+                {
+                  "@type": "MenuItem",
+                  "name": "Upland Hoosier Gameday Lager",
+                  "offers": {
+                    "@type": "Offer",
+                    "price": "7",
+                    "priceCurrency": "USD"
+                  }
                 }
               ]
             },
@@ -589,25 +598,7 @@
                 },
                 {
                   "@type": "MenuItem",
-                  "name": "Begyle Hophazardly",
-                  "offers": {
-                    "@type": "Offer",
-                    "price": "7",
-                    "priceCurrency": "USD"
-                  }
-                },
-                {
-                  "@type": "MenuItem",
                   "name": "Half Acre Sunset Vallejo",
-                  "offers": {
-                    "@type": "Offer",
-                    "price": "7",
-                    "priceCurrency": "USD"
-                  }
-                },
-                {
-                  "@type": "MenuItem",
-                  "name": "Sierra Nevada Celebration",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -620,6 +611,15 @@
               "@type": "MenuSection",
               "name": "Hazy IPA",
               "hasMenuItem": [
+                {
+                  "@type": "MenuItem",
+                  "name": "Alarmist Le Jus",
+                  "offers": {
+                    "@type": "Offer",
+                    "price": "7",
+                    "priceCurrency": "USD"
+                  }
+                },
                 {
                   "@type": "MenuItem",
                   "name": "Half Acre Waybird",
@@ -2644,24 +2644,6 @@
           "name": "Gin",
           "description": "2 oz cocktail pour available as Gin Martini — add 4",
           "hasMenuItem": [
-            {
-              "@type": "MenuItem",
-              "name": "Watershed Four Peel",
-              "offers": [
-                {
-                  "@type": "Offer",
-                  "name": "1.5 oz pour",
-                  "price": "8",
-                  "priceCurrency": "USD"
-                },
-                {
-                  "@type": "Offer",
-                  "name": "2 oz pour",
-                  "price": "13",
-                  "priceCurrency": "USD"
-                }
-              ]
-            },
             {
               "@type": "MenuItem",
               "name": "Bombay Sapphire",
