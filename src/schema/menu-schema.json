@@ -1625,7 +1625,7 @@
               "hasMenuItem": [
                 {
                   "@type": "MenuItem",
-                  "name": "Old Forester 86 Proof",
+                  "name": "Buffalo Trace",
                   "offers": [
                     {
                       "@type": "Offer",
@@ -1655,24 +1655,6 @@
                       "@type": "Offer",
                       "name": "2 oz pour",
                       "price": "20",
-                      "priceCurrency": "USD"
-                    }
-                  ]
-                },
-                {
-                  "@type": "MenuItem",
-                  "name": "Buffalo Trace",
-                  "offers": [
-                    {
-                      "@type": "Offer",
-                      "name": "1.5 oz pour",
-                      "price": "8",
-                      "priceCurrency": "USD"
-                    },
-                    {
-                      "@type": "Offer",
-                      "name": "2 oz pour",
-                      "price": "13",
                       "priceCurrency": "USD"
                     }
                   ]
@@ -1817,6 +1799,24 @@
                       "@type": "Offer",
                       "name": "2 oz pour",
                       "price": "14",
+                      "priceCurrency": "USD"
+                    }
+                  ]
+                },
+                {
+                  "@type": "MenuItem",
+                  "name": "Old Forester 86 Proof",
+                  "offers": [
+                    {
+                      "@type": "Offer",
+                      "name": "1.5 oz pour",
+                      "price": "8",
+                      "priceCurrency": "USD"
+                    },
+                    {
+                      "@type": "Offer",
+                      "name": "2 oz pour",
+                      "price": "13",
                       "priceCurrency": "USD"
                     }
                   ]
@@ -2046,12 +2046,60 @@
                 },
                 {
                   "@type": "MenuItem",
+                  "name": "George T. Stagg 2026",
+                  "offers": [
+                    {
+                      "@type": "Offer",
+                      "name": "1.5 oz pour",
+                      "price": "45",
+                      "priceCurrency": "USD"
+                    }
+                  ]
+                },
+                {
+                  "@type": "MenuItem",
                   "name": "Hancock Reserve",
                   "offers": [
                     {
                       "@type": "Offer",
                       "name": "1.5 oz pour",
                       "price": "15",
+                      "priceCurrency": "USD"
+                    }
+                  ]
+                },
+                {
+                  "@type": "MenuItem",
+                  "name": "Old Rip Van Winkle 10 Year",
+                  "offers": [
+                    {
+                      "@type": "Offer",
+                      "name": "1.5 oz pour",
+                      "price": "30",
+                      "priceCurrency": "USD"
+                    }
+                  ]
+                },
+                {
+                  "@type": "MenuItem",
+                  "name": "Pappy Van Winkle 15 Year",
+                  "offers": [
+                    {
+                      "@type": "Offer",
+                      "name": "1.5 oz pour",
+                      "price": "50",
+                      "priceCurrency": "USD"
+                    }
+                  ]
+                },
+                {
+                  "@type": "MenuItem",
+                  "name": "Van Winkle Lot B 12 Year",
+                  "offers": [
+                    {
+                      "@type": "Offer",
+                      "name": "1.5 oz pour",
+                      "price": "40",
                       "priceCurrency": "USD"
                     }
                   ]
@@ -2646,7 +2694,7 @@
           "hasMenuItem": [
             {
               "@type": "MenuItem",
-              "name": "Watershed Four Peel",
+              "name": "Tinkerman's Citrus Supreme",
               "offers": [
                 {
                   "@type": "Offer",
@@ -3514,7 +3562,43 @@
           "hasMenuItem": [
             {
               "@type": "MenuItem",
+              "name": "Amaretto",
+              "offers": [
+                {
+                  "@type": "Offer",
+                  "name": "1.5 oz pour",
+                  "price": "8",
+                  "priceCurrency": "USD"
+                },
+                {
+                  "@type": "Offer",
+                  "name": "2 oz pour",
+                  "price": "13",
+                  "priceCurrency": "USD"
+                }
+              ]
+            },
+            {
+              "@type": "MenuItem",
               "name": "Costa del Sole Limoncello",
+              "offers": [
+                {
+                  "@type": "Offer",
+                  "name": "1.5 oz pour",
+                  "price": "7",
+                  "priceCurrency": "USD"
+                },
+                {
+                  "@type": "Offer",
+                  "name": "2 oz pour",
+                  "price": "12",
+                  "priceCurrency": "USD"
+                }
+              ]
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Dr. McGillicuddy's Cherry",
               "offers": [
                 {
                   "@type": "Offer",
@@ -3636,6 +3720,17 @@
                   "@type": "Offer",
                   "name": "2 oz pour",
                   "price": "13",
+                  "priceCurrency": "USD"
+                }
+              ]
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Underberg",
+              "offers": [
+                {
+                  "@type": "Offer",
+                  "price": "4",
                   "priceCurrency": "USD"
                 }
               ]
