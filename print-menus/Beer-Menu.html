@@ -5,7 +5,7 @@
 <title>The Ivy — Beer Menu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root { --bg: #ffffff; --ink: #000000; --accent: #000000; --rule: #000000; --muted: #000000; }
   @page { size: legal portrait; margin: 0; }
@@ -73,7 +73,7 @@
 
   .word {
     font-family: "Cormorant Garamond", serif;
-    font-style: italic; font-weight: 500;
+    font-style: italic; font-weight: 600;
     font-size: 84px; line-height: .95;
     color: var(--accent);
     margin: 6px 0 4px;
@@ -84,7 +84,7 @@
     font-family: "Inter", sans-serif;
     font-style: normal;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: .4em;
     text-transform: uppercase;
     color: var(--rule);
@@ -136,7 +136,7 @@
   section h2 {
     font-family: "Cormorant Garamond", serif;
     font-style: italic;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--accent);
     font-size: 31px;
     margin: 0 0 2px;
@@ -146,7 +146,7 @@
   }
   section .seclabel {
     font-family: "Inter", sans-serif;
-    font-size: 9px; font-weight: 600;
+    font-size: 9px; font-weight: 700;
     letter-spacing: .34em; text-transform: uppercase;
     color: var(--rule);
     text-align: center;
@@ -160,7 +160,7 @@
   .subhead {
     font-family: "Inter", sans-serif;
     font-size: 9.5px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: .26em;
     text-transform: uppercase;
     color: var(--accent);
@@ -178,7 +178,7 @@
   }
   .brow .name {
     font-family: "Cormorant Garamond", serif;
-    font-weight: 600;
+    font-weight: 700;
     font-size: 17px;
     color: var(--ink);
     letter-spacing: 0.005em;
@@ -193,7 +193,7 @@
     font-family: "Inter", sans-serif;
     font-style: normal;
     font-size: 11.5px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--muted);
     letter-spacing: .06em;
     text-transform: uppercase;
@@ -208,7 +208,7 @@
   }
   .brow .price {
     font-family: "Cormorant Garamond", serif;
-    font-weight: 600;
+    font-weight: 700;
     font-size: 18px;
     color: var(--accent);
     flex: 0 0 auto;
@@ -226,6 +226,7 @@
     text-transform: uppercase;
     color: var(--muted);
     position: relative; z-index: 2;
+    font-weight: 600;
   }
   .foot .frule {
     width: 28%; margin: 0 auto 10px; height: 1px;
@@ -291,6 +292,8 @@
     padding: 11px 18px; border-radius: 999px; cursor: pointer; backdrop-filter: blur(8px);
   }
   .print-btn:hover { background: rgba(245,239,225,.22); }
+  /* darker type (owner, 2026-12-19): a hairline stroke thickens every letter without changing layout */
+  .menu-frame { -webkit-text-stroke: 0.2px #000; }
 </style>
 </head>
 <body>
