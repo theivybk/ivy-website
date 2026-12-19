@@ -2763,6 +2763,24 @@
                   "priceCurrency": "USD"
                 }
               ]
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Watershed Four Peel",
+              "offers": [
+                {
+                  "@type": "Offer",
+                  "name": "1.5 oz pour",
+                  "price": "8",
+                  "priceCurrency": "USD"
+                },
+                {
+                  "@type": "Offer",
+                  "name": "2 oz pour",
+                  "price": "13",
+                  "priceCurrency": "USD"
+                }
+              ]
             }
           ]
         },
