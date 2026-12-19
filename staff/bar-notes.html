@@ -75,6 +75,11 @@ h3.group { font-family: var(--display); font-style: italic; font-weight: 500; fo
 .beerlist td b { font-weight: 500; color: var(--ivy); }
 .beerlist .fmt { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-left: 4px; white-space: nowrap; }
 .beerlist .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.welllist { min-width: 0; }
+.welllist td:first-child { color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; padding-top: 12px; }
+.welllist td:nth-child(2) { font-weight: 500; color: var(--ivy); }
+.welllist td:nth-child(2) small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.welllist td:last-child { color: var(--ink); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .beerlist .grouprow td { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); font-weight: 600; padding-top: 18px; border-bottom: 1px solid var(--brass); }
 .pair { margin-top: auto; padding-top: 9px; border-top: 1px solid var(--rule); font-family: var(--display); font-style: italic; font-size: 17px; line-height: 1.3; color: var(--ivy); }
 .pair b { font-family: var(--body); font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--brass); margin-right: 4px; }
@@ -104,10 +109,31 @@ td:last-child { color: var(--ivy); font-weight: 500; }
 </header>
 
 <nav class="tabs" aria-label="Spirits"><div class="wrap">
-  <a href="#beer">Beer</a><a href="#scotch">Scotch</a><a href="#bourbon">Bourbon &amp; Rye</a><a href="#tequila">Tequila</a><a href="#wine">Wine</a><a href="#service">Pouring</a>
+  <a href="#well">Well</a><a href="#beer">Beer</a><a href="#scotch">Scotch</a><a href="#bourbon">Bourbon &amp; Rye</a><a href="#tequila">Tequila</a><a href="#wine">Wine</a><a href="#service">Pouring</a>
 </div></nav>
 
 <main class="wrap">
+
+<section class="spirit" id="well">
+  <div class="eyebrow">Behind the bar &middot; 10 spirits</div>
+  <h2>Well spirits</h2>
+  <p class="groupnote" style="margin-top:12px">What we pour when a guest asks for a spirit without naming a brand. The well is the first one listed for each spirit on our menu. The exception is scotch: the well is Monkey Shoulder.</p>
+  <div class="tablewrap"><table class="welllist">
+    <thead><tr><th>Spirit</th><th>Well pour</th><th>1.5 oz / 2 oz</th></tr></thead>
+    <tbody>
+      <tr><td>Bourbon</td><td>Buffalo Trace</td><td>8 / 13</td></tr>
+      <tr><td>Rye</td><td>Old Forester Rye</td><td>8 / 13</td></tr>
+      <tr><td>Canadian</td><td>Crown Royal</td><td>8 / 13</td></tr>
+      <tr><td>Irish</td><td>Paddy Old Irish</td><td>8 / 13</td></tr>
+      <tr><td>Scotch</td><td>Monkey Shoulder</td><td>8 / 13</td></tr>
+      <tr><td>Vodka</td><td>Wheatley</td><td>7 / 12</td></tr>
+      <tr><td>Gin</td><td>Tinkerman's Citrus Supreme</td><td>8 / 13</td></tr>
+      <tr><td>Tequila</td><td>Corazón blanco<small>Reposado: Corazón reposado, 8 / 10. Añejo: Corazón añejo, 9 / 11.</small></td><td>7 / 9</td></tr>
+      <tr><td>Mezcal</td><td>Los Vecinos</td><td>8 / 13</td></tr>
+      <tr><td>Rum</td><td>Cane Run Estate</td><td>7 / 12</td></tr>
+    </tbody>
+  </table></div>
+</section>
 
 <section class="spirit" id="beer">
   <div class="eyebrow">Draft, cans &amp; more &middot; 54 options</div>
