@@ -1263,19 +1263,6 @@
           "hasMenuItem": [
             {
               "@type": "MenuItem",
-              "name": "Zardetto Prosecco Rosé",
-              "description": "Veneto, Italy — 187ml split",
-              "offers": [
-                {
-                  "@type": "Offer",
-                  "name": "Bottle",
-                  "price": "12",
-                  "priceCurrency": "USD"
-                }
-              ]
-            },
-            {
-              "@type": "MenuItem",
               "name": "Zardetto Brut",
               "description": "Veneto, Italy",
               "offers": [
