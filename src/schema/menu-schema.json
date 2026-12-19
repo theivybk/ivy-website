@@ -1269,7 +1269,7 @@
                 {
                   "@type": "Offer",
                   "name": "Bottle",
-                  "price": "11",
+                  "price": "12",
                   "priceCurrency": "USD"
                 }
               ]
@@ -1282,13 +1282,13 @@
                 {
                   "@type": "Offer",
                   "name": "Glass",
-                  "price": "10",
+                  "price": "11",
                   "priceCurrency": "USD"
                 },
                 {
                   "@type": "Offer",
                   "name": "Bottle",
-                  "price": "35",
+                  "price": "40",
                   "priceCurrency": "USD"
                 }
               ]
@@ -1308,64 +1308,7 @@
                 {
                   "@type": "Offer",
                   "name": "Glass",
-                  "price": "10",
-                  "priceCurrency": "USD"
-                },
-                {
-                  "@type": "Offer",
-                  "name": "Bottle",
-                  "price": "30",
-                  "priceCurrency": "USD"
-                }
-              ]
-            },
-            {
-              "@type": "MenuItem",
-              "name": "Flora Lisa Pinot Grigio",
-              "description": "Friuli, Italy",
-              "offers": [
-                {
-                  "@type": "Offer",
-                  "name": "Glass",
-                  "price": "10",
-                  "priceCurrency": "USD"
-                },
-                {
-                  "@type": "Offer",
-                  "name": "Bottle",
-                  "price": "30",
-                  "priceCurrency": "USD"
-                }
-              ]
-            },
-            {
-              "@type": "MenuItem",
-              "name": "Villa Maria Sauvignon Blanc",
-              "description": "Private Bin, Marlborough, NZ",
-              "offers": [
-                {
-                  "@type": "Offer",
-                  "name": "Glass",
-                  "price": "10",
-                  "priceCurrency": "USD"
-                },
-                {
-                  "@type": "Offer",
-                  "name": "Bottle",
-                  "price": "30",
-                  "priceCurrency": "USD"
-                }
-              ]
-            },
-            {
-              "@type": "MenuItem",
-              "name": "Austin Chardonnay",
-              "description": "Paso Robles, CA",
-              "offers": [
-                {
-                  "@type": "Offer",
-                  "name": "Glass",
-                  "price": "12",
+                  "price": "11",
                   "priceCurrency": "USD"
                 },
                 {
@@ -1378,19 +1321,76 @@
             },
             {
               "@type": "MenuItem",
+              "name": "Flora Lisa Pinot Grigio",
+              "description": "Friuli, Italy",
+              "offers": [
+                {
+                  "@type": "Offer",
+                  "name": "Glass",
+                  "price": "11",
+                  "priceCurrency": "USD"
+                },
+                {
+                  "@type": "Offer",
+                  "name": "Bottle",
+                  "price": "35",
+                  "priceCurrency": "USD"
+                }
+              ]
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Villa Maria Sauvignon Blanc",
+              "description": "Private Bin, Marlborough, NZ",
+              "offers": [
+                {
+                  "@type": "Offer",
+                  "name": "Glass",
+                  "price": "11",
+                  "priceCurrency": "USD"
+                },
+                {
+                  "@type": "Offer",
+                  "name": "Bottle",
+                  "price": "35",
+                  "priceCurrency": "USD"
+                }
+              ]
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Austin Chardonnay",
+              "description": "Paso Robles, CA",
+              "offers": [
+                {
+                  "@type": "Offer",
+                  "name": "Glass",
+                  "price": "13",
+                  "priceCurrency": "USD"
+                },
+                {
+                  "@type": "Offer",
+                  "name": "Bottle",
+                  "price": "40",
+                  "priceCurrency": "USD"
+                }
+              ]
+            },
+            {
+              "@type": "MenuItem",
               "name": "Rombauer Sauvignon Blanc",
               "description": "Sonoma County, CA",
               "offers": [
                 {
                   "@type": "Offer",
                   "name": "Glass",
-                  "price": "15",
+                  "price": "16",
                   "priceCurrency": "USD"
                 },
                 {
                   "@type": "Offer",
                   "name": "Bottle",
-                  "price": "45",
+                  "price": "50",
                   "priceCurrency": "USD"
                 }
               ]
@@ -1410,13 +1410,13 @@
                 {
                   "@type": "Offer",
                   "name": "Glass",
-                  "price": "10",
+                  "price": "11",
                   "priceCurrency": "USD"
                 },
                 {
                   "@type": "Offer",
                   "name": "Bottle",
-                  "price": "30",
+                  "price": "35",
                   "priceCurrency": "USD"
                 }
               ]
@@ -1429,13 +1429,13 @@
                 {
                   "@type": "Offer",
                   "name": "Glass",
-                  "price": "15",
+                  "price": "16",
                   "priceCurrency": "USD"
                 },
                 {
                   "@type": "Offer",
                   "name": "Bottle",
-                  "price": "45",
+                  "price": "50",
                   "priceCurrency": "USD"
                 }
               ]
@@ -1455,13 +1455,13 @@
                 {
                   "@type": "Offer",
                   "name": "Glass",
-                  "price": "10",
+                  "price": "11",
                   "priceCurrency": "USD"
                 },
                 {
                   "@type": "Offer",
                   "name": "Bottle",
-                  "price": "30",
+                  "price": "35",
                   "priceCurrency": "USD"
                 }
               ]
@@ -1474,13 +1474,13 @@
                 {
                   "@type": "Offer",
                   "name": "Glass",
-                  "price": "10",
+                  "price": "11",
                   "priceCurrency": "USD"
                 },
                 {
                   "@type": "Offer",
                   "name": "Bottle",
-                  "price": "30",
+                  "price": "35",
                   "priceCurrency": "USD"
                 }
               ]
@@ -1493,13 +1493,13 @@
                 {
                   "@type": "Offer",
                   "name": "Glass",
-                  "price": "12",
+                  "price": "13",
                   "priceCurrency": "USD"
                 },
                 {
                   "@type": "Offer",
                   "name": "Bottle",
-                  "price": "35",
+                  "price": "40",
                   "priceCurrency": "USD"
                 }
               ]
@@ -1512,13 +1512,13 @@
                 {
                   "@type": "Offer",
                   "name": "Glass",
-                  "price": "12",
+                  "price": "13",
                   "priceCurrency": "USD"
                 },
                 {
                   "@type": "Offer",
                   "name": "Bottle",
-                  "price": "35",
+                  "price": "40",
                   "priceCurrency": "USD"
                 }
               ]
