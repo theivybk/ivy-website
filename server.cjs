@@ -1848,13 +1848,17 @@ function pickEncoding(acceptEncoding) {
 }
 
 // Astro fingerprints /_astro/ bundle filenames by content hash, so those can
-// be cached forever. Everything else (images, hand-written CSS, HTML) keeps
-// the same filename across deploys, so cache briefly instead of not at all.
+// be cached forever. Images are cached for 30 days: when a picture changes it
+// gets a NEW filename (the weekly game-day publisher already dates its files and
+// adds ?v=<hash>), so repeat visitors never see a stale one. Hand-written CSS
+// and everything else keeps the same filename across deploys, so cache briefly.
+const IMAGE_EXTS = new Set(['.webp', '.jpg', '.jpeg', '.png', '.gif', '.svg', '.avif', '.ico']);
 function pickCacheControl(filePath, ext) {
   const relPath = path.relative(ROOT, filePath).replace(/\\/g, '/');
   if (relPath.startsWith('_astro/')) return 'public, max-age=31536000, immutable';
   if (ext === '.html') return 'public, max-age=0, must-revalidate';
   if (ext === '.css' || ext === '.js') return 'public, max-age=3600';
+  if (IMAGE_EXTS.has(ext)) return 'public, max-age=2592000';
   return 'public, max-age=86400';
 }
 
