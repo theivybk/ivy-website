@@ -1065,7 +1065,6 @@ const RESERVATION_HOURS = {
 
 // Days the bar is closed (owner, 2026-12-01), with the message the guest sees.
 // The homepage reservation form mirrors this list (CLOSED_DATES in index.astro).
-// Jan 1 gets a neutral message: the owner isn't publishing New Year's hours yet.
 const CLOSED_DATES = new Map([
   ['2026-12-24', "We're closed on Christmas Eve. Please pick another date."],
   ['2026-12-25', "We're closed on Christmas Day. Please pick another date."],
@@ -1073,7 +1072,7 @@ const CLOSED_DATES = new Map([
   ['2026-12-18', "Online reservations for Friday, December 18 are full. Please call us at (773) 799-8160 and we'll do our best to fit you in."],
   // Paused by the owner 2026-12-15: Bears game night is full online (125+ booked plus a private Ivy Room party). Remove this line to reopen.
   ['2026-12-19', "Online reservations for Saturday, December 19 are full. Please call us at (773) 799-8160 and we'll do our best to fit you in."],
-  ['2027-01-01', "We're not taking online reservations for that date. Please call us at (773) 799-8160."],
+  ['2027-01-01', "We're closed on New Year's Day. Please pick another date."],
 ]);
 
 // Big Game Sunday buffet (owner, 2026-12-13): $55 per person, booked from /big-game only.

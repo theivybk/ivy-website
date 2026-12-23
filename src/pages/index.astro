@@ -32,9 +32,10 @@ const restaurantLd = {
     { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday", "Saturday"], "opens": "11:00", "closes": "01:00" },
     { "@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "11:00", "closes": "23:00" }
   ],
-  // Holiday closures (owner, 2026-12-01): closed Christmas Eve + Christmas Day. New Year's hours are not published yet (owner).
+  // Holiday closures (owner): closed Christmas Eve, Christmas Day and New Year's Day (Jan 1 added 2026-12-22).
   "specialOpeningHoursSpecification": [
-    { "@type": "OpeningHoursSpecification", "validFrom": "2026-12-24", "validThrough": "2026-12-25", "opens": "00:00", "closes": "00:00" }
+    { "@type": "OpeningHoursSpecification", "validFrom": "2026-12-24", "validThrough": "2026-12-25", "opens": "00:00", "closes": "00:00" },
+    { "@type": "OpeningHoursSpecification", "validFrom": "2027-01-01", "validThrough": "2027-01-01", "opens": "00:00", "closes": "00:00" }
   ],
   "menu": "https://theivybk.com/menu",
   "acceptsReservations": "True",
@@ -591,18 +592,21 @@ const jsonLd = {
     <div>
       <span class="eyebrow">Hours</span>
       <h2 style="margin-top:8px;">When to find us</h2>
-      <div class="holiday-hours" data-until="2026-12-26">
+      <div class="holiday-hours" data-until="2027-01-02">
         <h3 class="hours-sub">Holiday hours</h3>
         <table class="hours-table">
-          <tr><td>Christmas Eve · Thu, Dec 24</td><td>Closed</td></tr>
-          <tr><td>Christmas Day · Fri, Dec 25</td><td>Closed</td></tr>
+          <tr data-until="2026-12-26"><td>Christmas Eve · Thu, Dec 24</td><td>Closed</td></tr>
+          <tr data-until="2026-12-26"><td>Christmas Day · Fri, Dec 25</td><td>Closed</td></tr>
+          <tr><td>New Year's Day · Fri, Jan 1</td><td>Closed</td></tr>
         </table>
       </div>
       <script is:inline>
         (function () {
           var el = document.querySelector('.holiday-hours[data-until]');
           var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
-          if (el && today >= el.getAttribute('data-until')) el.remove();
+          if (!el) return;
+          el.querySelectorAll('tr[data-until]').forEach(function (r) { if (today >= r.getAttribute('data-until')) r.remove(); });
+          if (today >= el.getAttribute('data-until') || !el.querySelector('tr')) el.remove();
         })();
       </script>
       <table class="hours-table">
@@ -732,7 +736,7 @@ const jsonLd = {
     '2026-12-18': "Online reservations for Friday, December 18 are full. Please call us at (773) 799-8160 and we'll do our best to fit you in.",
     // Paused by the owner 2026-12-15 (Bears game night full online); keep in sync with server.cjs.
     '2026-12-19': "Online reservations for Saturday, December 19 are full. Please call us at (773) 799-8160 and we'll do our best to fit you in.",
-    '2027-01-01': "We're not taking online reservations for that date. Please call us at (773) 799-8160.",
+    '2027-01-01': "We're closed on New Year's Day. Please pick another date.",
   };
   const updateClosedState = () => {
     const msg = CLOSED_DATES[dateInput.value];
