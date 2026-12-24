@@ -1,6 +1,6 @@
 'use strict';
-// Every email the site sends is built here (or, for private event agreements,
-// in contract.cjs using the pieces below). The builders are pure functions that
+// Every email the site sends is built here (or, for private event worksheets,
+// in events.cjs using the pieces below). The builders are pure functions that
 // return { subject, text, html }, so the admin preview page can show each email
 // exactly as it is sent.
 //
@@ -377,15 +377,15 @@ function weeklyReportEmail({ mondayStr, sundayStr, inRange, byDay }) {
 }
 
 function backupEmail({ reason, stamp, counts }) {
-  const summary = `Agreements: ${counts.agreements}\nReservations: ${counts.reservations}\nEvent inquiries: ${counts.event_inquiries}`;
+  const summary = `Event worksheets: ${counts.event_worksheets}\nReservations: ${counts.reservations}\nEvent inquiries: ${counts.event_inquiries}`;
   const lead = reason === 'manual' ? 'Backup requested by an admin.' : 'Weekly backup.';
-  const text = `${lead}\n\n${summary}\n\nAttached:\n- ivy-database-${stamp}.db is the full database (agreements, reservations, and event inquiries). It can be restored as is.\n- agreements-${stamp}.csv is a spreadsheet of every agreement.\n\nKeep the latest copy somewhere safe.`;
+  const text = `${lead}\n\n${summary}\n\nAttached:\n- ivy-database-${stamp}.db is the full database (event worksheets, reservations, and event inquiries). It can be restored as is.\n- event-worksheets-${stamp}.csv is a spreadsheet of every event worksheet.\n\nKeep the latest copy somewhere safe.`;
   const html = emailTemplate({
     heading: 'Database backup',
     bodyHtml: `
       ${emailPara(lead)}
       ${emailDetails([
-        ['Agreements', String(counts.agreements)],
+        ['Event worksheets', String(counts.event_worksheets)],
         ['Reservations', String(counts.reservations)],
         ['Event inquiries', String(counts.event_inquiries)],
         ['Backup date', stamp],
@@ -393,7 +393,7 @@ function backupEmail({ reason, stamp, counts }) {
       ${emailPara('Two files are attached:')}
       <ul style="margin:0 0 16px; padding-left:20px;">
         <li style="margin:0 0 6px;"><strong>ivy-database-${escapeHtml(stamp)}.db</strong> is the full database. It can be restored as is.</li>
-        <li style="margin:0 0 6px;"><strong>agreements-${escapeHtml(stamp)}.csv</strong> is a spreadsheet of every agreement.</li>
+        <li style="margin:0 0 6px;"><strong>event-worksheets-${escapeHtml(stamp)}.csv</strong> is a spreadsheet of every event worksheet.</li>
       </ul>
       ${emailFine('Keep the latest copy somewhere safe. A new one arrives every Monday morning.')}
     `,
@@ -460,7 +460,7 @@ function menusEmail() {
 function emailPreviewPage(items) {
   const groups = [
     ['Guests', 'Emails to guests', 'These go to the person who reserved, asked about an event, or joined the newsletter.'],
-    ['Clients', 'Emails to event clients', 'These go to a client during the private event agreement process.'],
+    ['Clients', 'Emails to event clients', 'These go to a client who has sent us their private event details.'],
     ['Our team', 'Emails to our team', 'Notices sent to info@ and events@.'],
   ];
   const cards = (list) => list.map((it, i) => {
