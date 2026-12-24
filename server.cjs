@@ -1935,6 +1935,22 @@ const contracts = require('./contract.cjs').createContractHandlers({
   hasResend: () => !!RESEND_API_KEY,
 });
 
+// Staff pages sign in with a Basic login that the browser remembers and attaches to any
+// request for this site, including one a different website makes it send. A browser also
+// labels every request with Sec-Fetch-Site and Origin, which a web page cannot forge, so
+// a write to /admin from another site is refused. curl and other tools send neither
+// header and still need the login.
+function isCrossSiteAdminWrite(req, urlPath) {
+  if (req.method === 'GET' || req.method === 'HEAD' || !urlPath.startsWith('/admin/')) return false;
+  const site = req.headers['sec-fetch-site'];
+  if (site && site !== 'same-origin' && site !== 'none') return true;
+  const origin = req.headers['origin'];
+  if (origin) {
+    try { return new URL(origin).host !== req.headers.host; } catch { return true; }
+  }
+  return false;
+}
+
 const server = http.createServer((req, res) => {
   // Railway's default *.up.railway.app subdomain stays live alongside the
   // custom domain and serves identical content -- redirect it (and any other
@@ -1981,6 +1997,20 @@ const server = http.createServer((req, res) => {
     "form-action 'self'",
     "frame-ancestors 'none'",
   ].join('; '));
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+
+  // The site only reads pages (GET, HEAD) and takes form posts (POST). Anything else, such as
+  // TRACE, PUT or DELETE, used to be answered with the home page.
+  if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'POST') {
+    res.writeHead(405, { Allow: 'GET, HEAD, POST', 'Content-Type': 'text/plain' });
+    res.end('Method not allowed');
+    return;
+  }
+  if (isCrossSiteAdminWrite(req, urlPath)) {
+    res.writeHead(403, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: false, error: 'This request came from another website and was refused.' }));
+    return;
+  }
 
   if ((req.method === 'GET' || req.method === 'HEAD') && Object.prototype.hasOwnProperty.call(STAFF_PAGES, urlPath)) {
     handleStaffPage(req, res, urlPath);
@@ -2387,6 +2417,13 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // Everything below serves files, so only GET and HEAD make sense (a POST to an address no
+  // route handles used to get the page back).
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { Allow: 'GET, HEAD', 'Content-Type': 'text/plain' });
+    res.end('Method not allowed');
+    return;
+  }
   if (urlPath === '/') urlPath = '/index.html';
   const filePath = path.join(ROOT, urlPath);
 
