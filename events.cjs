@@ -1077,6 +1077,13 @@ const ADMIN_SCRIPT = `
       var url = b.getAttribute('data-url');
       (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { window.prompt('Copy this link:', url); });
       setTimeout(function () { b.textContent = 'Copy client link'; }, 1800);
+    } else if (act === 'delete' && tr) {
+      if (!window.confirm('Delete this event for good? It cannot be undone.')) return;
+      b.disabled = true; b.textContent = 'Deleting...';
+      post({ id: tr.getAttribute('data-id'), action: 'delete' }).then(function (j) {
+        if (j.ok) { var p = document.getElementById('panel-' + tr.getAttribute('data-id')); if (p) p.parentNode.removeChild(p); tr.parentNode.removeChild(tr); rows = rows.filter(function (r) { return r !== tr; }); apply(); }
+        else { b.disabled = false; b.textContent = 'Delete'; window.alert(j.error || 'That did not work.'); }
+      }).catch(function () { b.disabled = false; b.textContent = 'Delete'; window.alert('Could not reach the server.'); });
     } else if (tr) openPanel(tr, act);
   });
   document.getElementById('copyBlank').addEventListener('click', function (e) {
@@ -1102,6 +1109,7 @@ function eventsListHtml(evs) {
       ev.status === 'new' ? '<button type="button" class="go" data-act="confirm">Confirm</button>' : '',
       ev.status === 'confirmed' ? '<button type="button" data-act="update">Money &amp; notes</button>' : '',
       ev.status !== 'cancelled' && !past ? '<button type="button" data-act="cancel">Cancel</button>' : '',
+      ev.status === 'cancelled' && !ev.confirmedAt ? '<button type="button" data-act="delete">Delete</button>' : '',
     ].join('');
     const dep = ev.status === 'confirmed' ? `Deposit ${fmtMoney(ev.depAmount)} received${ev.depOn ? ' ' + fmtDateShort(ev.depOn) : ''}` : ev.status === 'new' ? `Deposit due: about ${fmtMoney(t.deposit)}` : '';
     return `<tr data-id="${esc(ev.id)}" data-status="${esc(ev.status)}" data-past="${past ? 1 : 0}" data-text="${esc(text)}" data-dep="${esc(ev.depAmount || t.deposit || '')}" data-on="${esc(ev.depOn || '')}" data-method="${esc(ev.depMethod || '')}" data-min="${esc(ev.min || '')}" data-note="${esc(ev.note || '')}">
@@ -1661,6 +1669,21 @@ function createEventHandlers(deps) {
     const action = b.action;
     const now = new Date().toISOString();
     const note = cleanText(b.note, 1000);
+
+    // Removes a worksheet for good. Only for a cancelled event that was never confirmed (a test
+    // or an abandoned inquiry): a confirmed booking keeps its record, and nothing was ever put
+    // on the calendar for this one. The client's private link stops working.
+    if (action === 'delete') {
+      if (row.status !== 'cancelled' || row.confirmed_at) return sendJson(res, 409, { ok: false, error: 'Only a cancelled event that was never confirmed can be deleted.' });
+      try {
+        db.prepare('DELETE FROM event_reminders WHERE event_id = ?').run(row.id);
+        db.prepare('DELETE FROM event_worksheets WHERE id = ?').run(row.id);
+      } catch (err) {
+        console.error('Event delete error:', err.message);
+        return sendJson(res, 500, { ok: false, error: 'Could not delete that.' });
+      }
+      return sendJson(res, 200, { ok: true, message: 'Deleted.' });
+    }
 
     if (action === 'cancel') {
       if (row.status === 'cancelled') return sendJson(res, 409, { ok: false, error: 'This event is already cancelled.' });
