@@ -318,10 +318,11 @@ async function hydrateDbFromResend() {
   }
 }
 
-// Extra logins that can use ONLY the private event agreement pages (issuing
-// agreements and confirming deposits), never reservations or the other admin
-// tools. Set CONTRACT_USERS="maria:her-password,dan:his-password" in Railway
-// (passwords cannot contain commas). The main admin login also works there.
+// Extra logins that can use ONLY the private event pages (the Events list and
+// the event sheets: confirming deposits, cancelling), never reservations or the
+// other admin tools. Set CONTRACT_USERS="maria:her-password,dan:his-password"
+// in Railway (passwords cannot contain commas). The main admin login also works
+// there. (The variable keeps its old name so the Railway setting still works.)
 const CONTRACT_USERS = (process.env.CONTRACT_USERS || '')
   .split(',')
   .map((pair) => pair.trim())
@@ -364,12 +365,15 @@ function checkContractAuth(req) {
 //
 // The database on the Railway volume is the permanent record, so a copy of it
 // is emailed every Monday morning (Central time). The email carries the real
-// SQLite file, which can be restored as is, and a spreadsheet of agreements.
+// SQLite file, which can be restored as is, and a spreadsheet of event worksheets.
 db.exec(`CREATE TABLE IF NOT EXISTS app_state (key TEXT PRIMARY KEY, value TEXT)`);
 const BACKUP_TO_EMAIL = 'info@theivybk.com';
 
 function csvCell(v) {
-  const s = v == null ? '' : String(v);
+  let s = v == null ? '' : String(v);
+  // Excel and Sheets run text that starts with = + - @ (or a tab or return) as a formula.
+  // Clients type their own name and notes into the worksheet, so mark those cells as plain text.
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
@@ -396,18 +400,18 @@ async function sendDatabaseBackup(reason) {
 
   const count = (table) => { try { return db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n; } catch { return 0; } };
   const counts = {
-    agreements: count('agreements'),
+    event_worksheets: count('event_worksheets'),
     reservations: count('reservations'),
     event_inquiries: count('event_inquiries'),
   };
 
   let csv = '';
   try {
-    const columns = db.prepare('PRAGMA table_info(agreements)').all().map((c) => c.name);
-    const rows = db.prepare('SELECT * FROM agreements ORDER BY event_date, start_time').all();
+    const columns = db.prepare('PRAGMA table_info(event_worksheets)').all().map((c) => c.name);
+    const rows = db.prepare('SELECT * FROM event_worksheets ORDER BY event_date, start_time').all();
     csv = [columns.map(csvCell).join(',')].concat(rows.map((r) => columns.map((c) => csvCell(r[c])).join(','))).join('\r\n') + '\r\n';
   } catch (err) {
-    csv = `Could not export agreements: ${err.message}\r\n`;
+    csv = `Could not export event worksheets: ${err.message}\r\n`;
   }
 
   const mail = backupEmail({ reason, stamp, counts });
@@ -418,7 +422,7 @@ async function sendDatabaseBackup(reason) {
     html: mail.html,
     attachments: [
       { filename: `ivy-database-${stamp}.db`, content: dbBase64 },
-      { filename: `agreements-${stamp}.csv`, content: Buffer.from(csv, 'utf8').toString('base64') },
+      { filename: `event-worksheets-${stamp}.csv`, content: Buffer.from(csv, 'utf8').toString('base64') },
     ],
   });
   if (result.status < 200 || result.status >= 300) throw new Error(`Resend status ${result.status}`);
@@ -871,12 +875,12 @@ function parseMultipart(req, { maxBytes = 8 * 1024 * 1024 } = {}) {
   });
 }
 
-function readJsonBody(req) {
+function readJsonBody(req, max = 10_000) {
   return new Promise((resolve, reject) => {
     let data = '';
     req.on('data', (chunk) => {
       data += chunk;
-      if (data.length > 10_000) req.destroy();
+      if (data.length > max) req.destroy();
     });
     req.on('end', () => {
       try {
@@ -1195,10 +1199,10 @@ async function createReservationCalendarEvent({ fullName, phone, email, date, ti
   });
 }
 
-// Generic Calendar API insert, used by private event agreements. Returns null
+// Generic Calendar API insert, used when staff confirm a private event. Returns null
 // when the calendar isn't configured. Callers pass a fixed event id, so a 409
-// means that event is already on the calendar (for example an agreement that
-// was signed twice) and counts as success.
+// means that event is already on the calendar (for example one confirmed twice)
+// and counts as success.
 async function insertCalendarEvent(event) {
   if (!GOOGLE_CALENDAR_CLIENT_ID || !GOOGLE_CALENDAR_CLIENT_SECRET || !GOOGLE_CALENDAR_REFRESH_TOKEN) return null;
   const accessToken = await getGoogleCalendarAccessToken();
@@ -1274,38 +1278,6 @@ async function patchCalendarEvent(eventId, patch) {
     );
     req.on('error', reject);
     req.write(body);
-    req.end();
-  });
-}
-
-// Lists events on the events calendar for a prepared query string (used by the
-// agreements list). Returns [] when the calendar is not configured.
-async function listCalendarEvents(queryString) {
-  if (!GOOGLE_CALENDAR_CLIENT_ID || !GOOGLE_CALENDAR_CLIENT_SECRET || !GOOGLE_CALENDAR_REFRESH_TOKEN) return [];
-  const accessToken = await getGoogleCalendarAccessToken();
-  return new Promise((resolve, reject) => {
-    const req = https.request(
-      {
-        hostname: 'www.googleapis.com',
-        path: `/calendar/v3/calendars/${encodeURIComponent(GOOGLE_CALENDAR_ID)}/events?${queryString}`,
-        method: 'GET',
-        headers: { Authorization: `Bearer ${accessToken}` },
-      },
-      (res) => {
-        let data = '';
-        res.on('data', (chunk) => (data += chunk));
-        res.on('end', () => {
-          if (res.statusCode >= 300) {
-            reject(new Error(`Calendar list failed: ${res.statusCode} ${data}`));
-            return;
-          }
-          let parsed = {};
-          try { parsed = JSON.parse(data); } catch {}
-          resolve(parsed.items || []);
-        });
-      }
-    );
-    req.on('error', reject);
     req.end();
   });
 }
@@ -1918,20 +1890,21 @@ function rejectRateLimited(res) {
   res.end(JSON.stringify({ ok: false, error: 'Too many requests. Please try again in a few minutes.' }));
 }
 
-// Private event agreements: issued from /admin/contracts, signed by the client
-// at /contract/<token>. See contract.cjs for how they are stored (inside the
-// link itself, since the local database does not survive a redeploy).
-const contracts = require('./contract.cjs').createContractHandlers({
+// Private events: the client fills in the worksheet at /event-details, and
+// staff confirm the date at /admin/events. See events.cjs. Everything is kept in
+// the SQLite database on the Railway volume (and emailed to events@ as well).
+const events = require('./events.cjs').createEventHandlers({
   resendSendEmail,
-  emailTemplate,
   checkBasicAuth: checkContractAuth,
   readJsonBody,
   getClientIp,
+  refuseUnlessHuman,
+  rejectJson,
+  isDisposableEmail,
+  guestEmailAllowed,
   createCalendarEvent: insertCalendarEvent,
   updateCalendarEvent: patchCalendarEvent,
-  listCalendarEvents,
   db,
-  secret: (process.env.CONTRACT_SECRET || '').trim() || ADMIN_PASS,
   hasResend: () => !!RESEND_API_KEY,
 });
 
@@ -2048,50 +2021,27 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (req.method === 'GET' && urlPath.startsWith('/contract/')) {
-    if (!checkRateLimit(req, 'contract-view', 60)) return rejectRateLimited(res);
-    contracts.handleView(req, res, urlPath.slice('/contract/'.length).replace(/\/+$/, ''));
+  // The client's event worksheet. /event-details is the blank one (the link staff
+  // send out); /event-details/<id> is a client's private link to change theirs.
+  if (req.method === 'GET' && (urlPath === '/event-details' || urlPath.startsWith('/event-details/'))) {
+    if (!checkRateLimit(req, 'event-view', 60)) return rejectRateLimited(res);
+    events.handleView(req, res, urlPath.slice('/event-details'.length).replace(/^\/+|\/+$/g, ''));
     return;
   }
 
-  if (req.method === 'POST' && urlPath === '/api/contract/sign') {
-    if (!checkRateLimit(req, 'contract-sign', 10)) return rejectRateLimited(res);
-    contracts.handleSign(req, res);
+  if (req.method === 'POST' && urlPath === '/api/event-details') {
+    if (!checkRateLimit(req, 'event-submit', 15)) return rejectRateLimited(res);
+    events.handleSubmit(req, res);
     return;
   }
 
-  if (req.method === 'GET' && urlPath === '/admin/contracts') {
-    contracts.handleAdminPage(req, res);
+  if (req.method === 'GET' && urlPath === '/admin/events') {
+    events.handleAdminList(req, res);
     return;
   }
 
-  if (req.method === 'POST' && urlPath === '/admin/contracts') {
-    contracts.handleAdminCreate(req, res);
-    return;
-  }
-
-  if (req.method === 'POST' && urlPath === '/admin/contracts/lookup') {
-    contracts.handleAdminLookup(req, res);
-    return;
-  }
-
-  if (req.method === 'POST' && urlPath === '/admin/contracts/confirm-deposit') {
-    contracts.handleAdminConfirmDeposit(req, res);
-    return;
-  }
-
-  if (req.method === 'GET' && urlPath === '/admin/agreements') {
-    contracts.handleAdminAgreementsPage(req, res);
-    return;
-  }
-
-  if (req.method === 'GET' && urlPath === '/admin/agreements/data') {
-    contracts.handleAdminAgreementsData(req, res);
-    return;
-  }
-
-  if (req.method === 'POST' && urlPath === '/admin/contracts/cancel') {
-    contracts.handleAdminCancel(req, res);
+  if (req.method === 'POST' && urlPath === '/admin/events/action') {
+    events.handleAdminAction(req, res);
     return;
   }
 
@@ -2116,12 +2066,12 @@ const server = http.createServer((req, res) => {
       { group: 'Guests', title: 'Reservation confirmation', from: RES_FROM, to: 'the guest', mail: sampleReservation.confirmation },
       { group: 'Guests', title: 'Private event inquiry received', from: 'The Ivy Bar and Kitchen <events@theivybk.com>', to: 'the person who asked', mail: sampleInquiry.confirmation },
       { group: 'Guests', title: 'Newsletter welcome', from: RES_FROM, to: 'a new subscriber', mail: welcomeEmail('guest@example.com') },
-      ...contracts.previewEmails().filter((e) => e.group === 'Clients'),
+      ...events.previewEmails().filter((e) => e.group === 'Clients'),
       { group: 'Our team', title: 'New reservation request', from: RES_FROM, to: 'info@theivybk.com', mail: sampleReservation.notification },
       { group: 'Our team', title: 'New private event inquiry', from: 'The Ivy Bar and Kitchen <events@theivybk.com>', to: 'events@theivybk.com', mail: sampleInquiry.notification },
-      ...contracts.previewEmails().filter((e) => e.group === 'Our team'),
+      ...events.previewEmails().filter((e) => e.group === 'Our team'),
       { group: 'Our team', title: 'Weekly reservations', from: RES_FROM, to: 'info@theivybk.com', mail: weeklyReportEmail(sampleWeek) },
-      { group: 'Our team', title: 'Database backup', from: RES_FROM, to: 'info@theivybk.com', mail: backupEmail({ reason: 'weekly', stamp: '2026-09-28', counts: { agreements: 12, reservations: 340, event_inquiries: 41 } }) },
+      { group: 'Our team', title: 'Database backup', from: RES_FROM, to: 'info@theivybk.com', mail: backupEmail({ reason: 'weekly', stamp: '2026-09-28', counts: { event_worksheets: 12, reservations: 340, event_inquiries: 41 } }) },
       { group: 'Our team', title: 'Job application', from: RES_FROM, to: 'info@theivybk.com', mail: applicationEmail({ fullName: 'Sam Rivera', phone: '312-555-0177', email: 'sam@example.com', position: 'Bartender', availability: 'Evenings and weekends', experience: '3 years at a Wrigleyville bar', file: { filename: 'Sam-Rivera-Resume.pdf' }, message: 'Happy to come in for a shift trial.' }) },
       { group: 'Our team', title: 'Updated print menus', from: RES_FROM, to: 'info@theivybk.com', mail: menusEmail() },
     ];
@@ -2130,33 +2080,13 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (req.method === 'POST' && urlPath === '/admin/contracts/details') {
-    contracts.handleAdminDetails(req, res);
-    return;
-  }
-
-  if (req.method === 'POST' && urlPath === '/admin/contracts/send-payment-link') {
-    contracts.handleAdminSendPaymentLink(req, res);
-    return;
-  }
-
   if (req.method === 'POST' && urlPath === '/admin/reminders/run') {
-    contracts.handleAdminReminders(req, res, new URL(req.url, 'http://localhost').searchParams.get('send') === '1');
-    return;
-  }
-
-  if (req.method === 'POST' && urlPath === '/admin/contracts/toast-invoice') {
-    contracts.handleAdminToastInvoice(req, res);
+    events.handleAdminReminders(req, res, new URL(req.url, 'http://localhost').searchParams.get('send') === '1');
     return;
   }
 
   if (req.method === 'GET' && urlPath.startsWith('/admin/event-sheet/')) {
-    contracts.handleAdminEventSheet(req, res, urlPath.slice('/admin/event-sheet/'.length).replace(/\/+$/, ''));
-    return;
-  }
-
-  if (req.method === 'POST' && urlPath === '/admin/contracts/void') {
-    contracts.handleAdminVoid(req, res);
+    events.handleAdminEventSheet(req, res, urlPath.slice('/admin/event-sheet/'.length).replace(/\/+$/, ''));
     return;
   }
 
@@ -2210,11 +2140,6 @@ const server = http.createServer((req, res) => {
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: false, error: err.message }));
       });
-    return;
-  }
-
-  if (req.method === 'POST' && urlPath === '/admin/contracts/email') {
-    contracts.handleAdminEmail(req, res);
     return;
   }
 
@@ -2477,10 +2402,10 @@ server.listen(PORT, () => {
   hydrateDbFromResend();
   setTimeout(maybeSendWeeklyBackup, 2 * 60 * 1000).unref();
   setInterval(maybeSendWeeklyBackup, 60 * 60 * 1000).unref();
-  // Automatic event reminders (final details, event brief, date holds ending).
+  // Automatic event reminders (final details, final count, event brief).
   const runEventReminders = async () => {
     try {
-      const sent = (await contracts.runReminders()).filter((r) => r.sent || r.error);
+      const sent = (await events.runReminders()).filter((r) => r.sent || r.error);
       if (sent.length) console.log('Event reminders:', JSON.stringify(sent));
     } catch (err) {
       console.error('Event reminders error:', err.message);
