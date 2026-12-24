@@ -1276,7 +1276,7 @@ const EMAILS = {
       subject: `${day}: ${ev.celebrate}, ${ev.name}, ${fmtTime(ev.start)} | ${ev.space}`,
       text: `${day}: ${ev.celebrate} for ${ev.name} on ${fmtDate(ev.date)}. Setup begins 30 minutes before the start time.\n\n${rowsToText(rows)}\n\nPrint the event sheet for the kitchen and floor: ${sheetUrl}`,
       html: E.emailTemplate({
-        heading: `${day}: ${ev.celebrate}`,
+        heading: `${day}: ${esc(ev.celebrate)}`,
         bodyHtml: E.emailPara(`${ev.name}, ${fmtDate(ev.date)}. Setup begins 30 minutes before the start time.`)
           + (ev.a.allergy === 'yes' ? E.emailCallout('Allergies', `${allergyLine(ev)}. Tell the kitchen and the bar.`, 'action') : '')
           + E.emailDetails(rows, 150) + E.emailButton('Open the event sheet', sheetUrl),

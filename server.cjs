@@ -370,7 +370,10 @@ db.exec(`CREATE TABLE IF NOT EXISTS app_state (key TEXT PRIMARY KEY, value TEXT)
 const BACKUP_TO_EMAIL = 'info@theivybk.com';
 
 function csvCell(v) {
-  const s = v == null ? '' : String(v);
+  let s = v == null ? '' : String(v);
+  // Excel and Sheets run text that starts with = + - @ (or a tab or return) as a formula.
+  // Clients type their own name and notes into the worksheet, so mark those cells as plain text.
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
