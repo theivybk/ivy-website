@@ -150,6 +150,7 @@ const triviaLd = {
   "@type": "Event",
   "name": "Trivia Night at The Ivy",
   "description": "Weekly trivia night hosted by Geeks Who Drink at The Ivy Bar and Kitchen.",
+  "image": ["https://theivybk.com/assets/img/gallery/DSC_1105.webp"],
   "eventStatus": "https://schema.org/EventScheduled",
   "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
   "startDate": "2026-09-02T19:00-05:00",
@@ -174,8 +175,9 @@ const triviaLd = {
       "addressCountry": "US"
     }
   },
-  "organizer": { "@type": "Organization", "name": "Geeks Who Drink" },
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock" }
+  "organizer": { "@type": "Organization", "name": "Geeks Who Drink", "url": "https://www.geekswhodrink.com" },
+  "performer": { "@type": "PerformingGroup", "name": "Geeks Who Drink", "url": "https://www.geekswhodrink.com" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://theivybk.com/#trivia", "validFrom": "2026-09-02T00:00:00-05:00" }
 };
 
 const jsonLd = {
