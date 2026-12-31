@@ -163,7 +163,7 @@ td:last-child { color: var(--ivy); font-weight: 500; }
       <tr><td>"Juicy, not bitter"</td><td>Hazy IPA</td><td>Alarmist Le Jus, Half Acre Waybird or Phase Three Pixel</td></tr>
       <tr><td>"Something dark"</td><td>Roasty but easy</td><td>Guinness, or AleSmith Nut Brown for sweeter</td></tr>
       <tr><td>"I'm not drinking"</td><td>Non-alcoholic</td><td>Athletic Free Wave, Guinness Zero or Krombacher NA</td></tr>
-      <tr><td>"Gluten-free"</td><td>Every cider and seltzer, plus a GF brewery</td><td>Any cider or seltzer, or Ghostfish</td></tr>
+      <tr><td>"Gluten-free"</td><td>Ciders, seltzers (not confirmed for Svedka Water), plus a GF brewery</td><td>Any cider, a seltzer other than Svedka Water, or Ghostfish</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -365,7 +365,7 @@ D.draft = { k: "Hops", rows: [
  ["Lagunitas Little Sumpin' Sumpin'", "Wheat pale ale", "7.5%", "7", "Citrus, pine, wheat", "Soft body, hoppy, grapefruit", "Medium, bitter", 3, 3, "A hoppy wheat ale. Smooth but stronger than it tastes."],
  ["Revolution Fist City", "Pale ale", "5.5%", "7", "Citrus, pine", "Crisp malt, bright hops", "Dry, lightly bitter", 2, 3, "A Chicago pale ale. Hoppy but easy-drinking."],
  ["3 Floyds Zombie Dust", "Hoppy pale ale", "6.5%", "7", "Citra hops, grapefruit, tropical fruit", "Juicy citrus, firm bitterness", "Dry, bitter", 3, 4, "A cult favorite from Munster, Indiana. Big citrus hops."],
- ["Half Acre Sunset Vallejo", "West Coast IPA", "6.7%", "7", "Grapefruit, pine, resin", "Clear, bitter, crisp malt", "Long, bitter", 3, 4, "A clean, bitter West Coast IPA from Chicago's Half Acre."],
+ ["Bell's Two Hearted Ale", "American IPA", "7%", "7", "Pine, citrus", "Firm bitterness over a solid malt base", "Dry, piney, bitter", 3, 4, "Michigan's classic IPA from Bell's, all Centennial hops. Piney and bitter with a hint of citrus."],
  ["Alarmist Le Jus", "Hazy IPA", "6%", "7", "Citrus, tropical fruit", "Juicy, soft, low bitterness", "Smooth", 3, 2, "Alarmist's flagship from Chicago, a gold medal hazy at the 2018 GABF. Citra and Mosaic hops, soft and juicy."],
  ["Half Acre Waybird", "Hazy IPA", "6.5%", "7", "Tropical fruit, citrus", "Juicy, soft, low bitterness", "Smooth", 3, 2, "Juicy and soft. For IPA fans who don't want bitter."],
  ["Phase Three Pixel", "Hazy IPA (rotating tap)", "6.5%", "7", "Citrus, tropical fruit", "Juicy, soft, low bitterness", "Smooth", 3, 2, "Phase Three's Pixel, a juicy hazy IPA from Chicago. This tap rotates, so check it's still on."],
@@ -379,21 +379,19 @@ const B = [
  ["Cans & bottles","Busch Light","Can","Light American lager","5"],
  ["Cans & bottles","Coors Banquet","Bottle","Classic full-flavor American lager","5"],
  ["Cans & bottles","Coors Light","Bottle","Light American lager","5"],
- ["Cans & bottles","Goose Island 312","Can","Light, lemony Chicago wheat ale","5"],
  ["Cans & bottles","Michelob Ultra","Bottle","Low-calorie light lager","5"],
  ["Cans & bottles","Miller High Life","Bottle","Crisp, classic American lager","5"],
  ["Cans & bottles","Old Style","Can","Chicago's classic lager","5"],
  ["Cans & bottles","Pacifico","Bottle","Light Mexican lager, good with lime","6"],
  ["Seltzers","CarBliss (Apple, Black Raspberry, Blood Orange, Lemon Lime)","Can","Vodka-based seltzer, gluten-free","7"],
- ["Seltzers","Florida Seltzer Orange Yuzu","Can","Hard seltzer, bright citrus, gluten-free","7"],
  ["Seltzers","High Noon (Black Cherry, Grapefruit, Peach, Pineapple, Watermelon)","Can","Vodka, soda water and real juice, gluten-free","7"],
  ["Seltzers","Lucky One Vodka Lemonade","Can","Vodka lemonade, gluten-free","7"],
  ["Seltzers","Sun Cruiser (Classic Iced Tea, Iced Tea Lemonade, Lemonade, Pink Lemonade)","Can","Vodka iced tea and lemonades, gluten-free","7"],
+ ["Seltzers","Svedka Water (Peach, Pineapple, Strawberry)","Can","Still vodka water, no bubbles, zero sugar","7"],
  ["Ciders","Angry Orchard Crisp Apple","Can","Sweet-tart, easy apple cider, gluten-free","6"],
  ["Ciders","Right Bee Cider Semi-Dry","Can","Chicago cider, crisp apple, not too sweet, gluten-free","6"],
  ["Ciders","Schilling Cider Moon Berries","Can","Berry cider, fruity and tart, gluten-free","6"],
  ["Ciders","Wölffer Estate Dry Cider Rosé","Bottle","Dry, pink, wine-like cider, gluten-free","8"],
- ["Ciders","Wölffer Estate Cranberry Spiced","Bottle","Cranberry and warm spice, seasonal, gluten-free","8"],
  ["Non-alcoholic","Athletic Free Wave Hazy IPA","Can","NA hazy IPA, juicy and hoppy","6"],
  ["Non-alcoholic","Guinness Zero Draught","Draft","NA Guinness, creamy and roasty","8"],
  ["Non-alcoholic","Krombacher Pilsner NA","Bottle","NA German pils, crisp","8"],

@@ -443,13 +443,14 @@ function menusEmail() {
         <li style="margin:0 0 6px;">Beer</li>
         <li style="margin:0 0 6px;">Cocktails, Wine &amp; Spirits</li>
         <li style="margin:0 0 6px;">Food &amp; Pizza</li>
+        <li style="margin:0 0 6px;">Desserts</li>
       </ul>
-      ${emailFine('Print on legal paper (8.5 x 14 in).')}
+      ${emailFine('Print on legal paper (8.5 x 14 in). Desserts: letter paper, landscape; cut down the dashed line for two cards.')}
     `,
   });
   return {
     subject: 'Updated Print Menus',
-    text: 'Attached are the latest print-ready menu PDFs: Beer, Cocktails, Wine & Spirits, and Food & Pizza.',
+    text: 'Attached are the latest print-ready menu PDFs: Beer, Cocktails, Wine & Spirits, Food & Pizza, and Desserts.',
     html,
   };
 }

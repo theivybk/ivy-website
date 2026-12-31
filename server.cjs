@@ -2143,7 +2143,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Emails the three current print-menu PDFs to info@theivybk.com. Reads and
+  // Emails the current print-menu PDFs to info@theivybk.com. Reads and
   // base64-encodes the files server-side (never through an LLM context) since
   // that's the only practical way to move ~1-2MB of binary attachment data.
   if (req.method === 'POST' && urlPath === '/admin/send-menus') {
@@ -2154,7 +2154,7 @@ const server = http.createServer((req, res) => {
     }
     (async () => {
       try {
-        const menuFiles = ['Beer-Menu.pdf', 'Cocktails-Wine-Spirits-Menu.pdf', 'Food-Pizza-Menu.pdf'];
+        const menuFiles = ['Beer-Menu.pdf', 'Cocktails-Wine-Spirits-Menu.pdf', 'Food-Pizza-Menu.pdf', 'Desserts-Menu.pdf'];
         const attachments = menuFiles.map((filename) => ({
           filename,
           content: fs.readFileSync(path.join(__dirname, 'print-menus', filename)).toString('base64'),

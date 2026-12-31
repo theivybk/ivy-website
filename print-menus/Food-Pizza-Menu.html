@@ -171,6 +171,12 @@
     font-style: normal;
   }
 
+  /* ─── MONTHLY FEATURES ─────────────────────────────────── */
+  section.features {
+    border: 1.5px solid var(--rule); outline: 0.5px solid var(--rule); outline-offset: 3px;
+    padding: 8px 12px 6px; margin: 4px 4px 14px;
+  }
+
   /* ─── DISH ROWS ─────────────────────────────────────────────── */
   .dish { margin: .5px 0; break-inside: avoid; }
   .dish .row {
@@ -638,6 +644,25 @@
     font-size: 17px;
   }
 
+  /* ─── WEEKLY SPECIALS ─────────────────────────────────── */
+  .weekly { margin-top: 24px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,.9); text-align: center; }
+  .weekly .days { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 8px; }
+  .weekly .day { padding: 0 9px; border-left: 1px solid rgba(0,0,0,.45); }
+  .weekly .day:first-child { border-left: 0; }
+  .weekly .day h3 { font-family: "Inter", sans-serif; font-size: 10px; font-weight: 700;
+    letter-spacing: .3em; text-transform: uppercase; margin: 0 0 5px; }
+  .weekly p { margin: 0; }
+  .weekly .deal-name { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 700;
+    font-size: 18px; line-height: 1.1; min-height: 40px; }
+  .weekly .deal { font-family: "EB Garamond", serif; font-size: 14.5px; line-height: 1.25; font-weight: 500; margin-top: 3px; }
+  .weekly .pour, .weekly .extra { font-family: "EB Garamond", serif; font-style: italic; font-size: 14.5px;
+    line-height: 1.25; font-weight: 600; margin-top: 4px; }
+  .weekly .hh { font-family: "EB Garamond", serif; font-size: 14px; font-weight: 500; margin-top: 6px; }
+  .weekly .days + .hh { margin-top: 14px; }
+  .weekly .hh strong { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 700;
+    font-size: 18px; margin-right: 6px; }
+  .weekly .fine { font-family: "EB Garamond", serif; font-style: italic; font-size: 11px; margin-top: 6px; font-weight: 600; }
+
   /* ─── FOOTER ─────────────────────────────────────────────── */
   .foot {
     margin-top: auto;
@@ -850,11 +875,11 @@
 
           <div class="dish">
             <div class="row">
-              <div class="name">Acorn Squash</div>
+              <div class="name">Carrots</div>
               <span class="leader"></span>
               <div class="price">12</div>
             </div>
-            <div class="desc">Roasted golden with parmesan, thyme, basil, oregano &amp; garlic. Drizzled with honey, finished with parsley</div>
+            <div class="desc">Roasted in salt, black pepper &amp; paprika, topped with feta cheese &amp; parsley, drizzled with honey</div>
           </div>
 
           <div class="dish">
@@ -945,6 +970,39 @@
       <div class="vrule" aria-hidden="true"></div>
 
       <div class="bodycol">
+        <!-- ── MONTHLY FEATURES ── -->
+        <section class="features">
+          <h2>Monthly Features</h2>
+          <p class="seclabel">this month only</p>
+
+          <div class="dish">
+            <div class="row">
+              <div class="name">Burger of the Month</div>
+              <span class="leader"></span>
+              <div class="price">22</div>
+            </div>
+            <div class="desc">Two smash patties, horseradish mayo, Swiss cheese &amp; bacon onion jam on sourdough bread. With your choice of any side</div>
+          </div>
+
+          <div class="dish">
+            <div class="row">
+              <div class="name">Pizza of the Month</div>
+              <span class="leader"></span>
+              <div class="price">28</div>
+            </div>
+            <div class="desc">Tavern crust, tomato sauce, goat cheese &amp; mozzarella, bacon onion jam, mushrooms &amp; baby arugula</div>
+          </div>
+
+          <div class="dish">
+            <div class="row">
+              <div class="name">Korean BBQ Wings</div>
+              <span class="leader"></span>
+              <div class="price">16</div>
+            </div>
+            <div class="desc">Served with ranch or bleu cheese</div>
+          </div>
+        </section>
+
         <!-- ── ENTREES ── -->
         <section>
           <h2>Entrées</h2>
@@ -994,11 +1052,11 @@
 
           <div class="dish">
             <div class="row">
-              <div class="name">Fall Harvest</div>
+              <div class="name">Seasonal Salad</div>
               <span class="leader"></span>
-              <div class="price">19</div>
+              <div class="price">20</div>
             </div>
-            <div class="desc">Kale tossed with butternut squash, cranberries, roasted chickpeas &amp; red onions in a honey apple cider vinaigrette</div>
+            <div class="desc">Kale, beets, red onions, feta cheese, cranberries &amp; balsamic vinaigrette</div>
           </div>
         </section>
 
@@ -1006,7 +1064,7 @@
         <section>
           <h2>Handhelds</h2>
           <p class="seclabel">served with fries</p>
-          <p class="upgrade-note">Sub truffle fries, broccolini, acorn squash or a salad &mdash;<span class="up-price">+1</span> &middot; <span style="white-space:nowrap;">Sub soup or chili &mdash;<span class="up-price">+2</span></span> &middot; Gluten-free bun available &middot; Beyond patty available</p>
+          <p class="upgrade-note">Sub truffle fries, broccolini, carrots or a salad &mdash;<span class="up-price">+1</span> &middot; <span style="white-space:nowrap;">Sub soup or chili &mdash;<span class="up-price">+2</span></span> &middot; Gluten-free bun available &middot; Black bean burger available</p>
 
           <div class="dish">
             <div class="row">
@@ -1053,48 +1111,6 @@
             <div class="desc">Crisp romaine, house caesar, croutons &amp; parmesan &middot; grilled or fried chicken &mdash; buffalo on either</div>
           </div>
 
-        </section>
-
-        <!-- ── DESSERT ── -->
-        <section>
-          <h2>Dessert</h2>
-          <p class="seclabel">a sweet finish</p>
-
-          <div class="dish">
-            <div class="row">
-              <div class="name">Brownie à la Mode</div>
-              <span class="leader"></span>
-              <div class="price">13</div>
-            </div>
-            <div class="desc">Brownie topped with vanilla ice cream, drizzled with chocolate syrup &amp; finished with chocolate chips</div>
-          </div>
-
-          <div class="dish">
-            <div class="row">
-              <div class="name">Salted Caramel Brownie à la Mode</div>
-              <span class="leader"></span>
-              <div class="price">13</div>
-            </div>
-            <div class="desc">Brownie topped with vanilla ice cream &amp; toasted coconut flakes, drizzled with salted caramel</div>
-          </div>
-
-          <div class="dish">
-            <div class="row">
-              <div class="name">Gelato</div>
-              <span class="leader"></span>
-              <div class="price">7</div>
-            </div>
-            <div class="desc">Vanilla bean, strawberry cheesecake, double dark chocolate or mango sorbet</div>
-          </div>
-
-          <div class="dish">
-            <div class="row">
-              <div class="name">Gelato Trio</div>
-              <span class="leader"></span>
-              <div class="price">15</div>
-            </div>
-            <div class="desc">Choose three &mdash; vanilla bean, strawberry cheesecake, double dark chocolate or mango sorbet</div>
-          </div>
         </section>
       </div>
 
@@ -1318,6 +1334,42 @@
           </ul>
         </div>
       </div>
+    </section>
+
+    <!-- Weekly specials -->
+    <section class="weekly">
+      <h2>Weekly Specials</h2>
+      <p class="seclabel">dine-in only</p>
+      <div class="days">
+          <div class="day">
+            <h3>Monday</h3>
+            <p class="deal-name">Monday Night Pizza</p>
+            <p class="deal">50% off pizza with the purchase of a drink</p>
+            <p class="pour">$5 Lagunitas beers</p>
+          </div>
+          <div class="day">
+            <h3>Tuesday</h3>
+            <p class="deal-name">Wing Fling Tuesday</p>
+            <p class="deal">6 wings for $10</p>
+            <p class="pour">$5 Three Floyds beers</p>
+          </div>
+          <div class="day">
+            <h3>Wednesday</h3>
+            <p class="deal-name">KromBurger Night</p>
+            <p class="deal">$15 burgers</p>
+            <p class="pour">$5 Krombacher</p>
+            <p class="extra">Trivia 7&ndash;9pm</p>
+          </div>
+          <div class="day">
+            <h3>Thursday</h3>
+            <p class="deal-name">Nacho Average Thursday</p>
+            <p class="deal">$10 nachos &amp; quesadillas, proteins extra</p>
+            <p class="pour">$5 Half Acre drafts</p>
+          </div>
+      </div>
+      <p class="hh"><strong>Happy Hour</strong> Monday&ndash;Thursday, 3&ndash;6pm &middot; $1 off draft, cans &amp; bottles &middot; $2 off wine &middot; $3 off cocktails</p>
+      <p class="hh"><strong>Night Caps</strong> Friday &amp; Saturday, 10pm&ndash;12am &middot; $10 signature cocktails</p>
+      <p class="fine">Add-ons subject to extra charge</p>
     </section>
 
     <footer class="foot">

@@ -8,6 +8,43 @@
       "hasMenuSection": [
         {
           "@type": "MenuSection",
+          "name": "Monthly Features",
+          "description": "this month only",
+          "hasMenuItem": [
+            {
+              "@type": "MenuItem",
+              "name": "Burger of the Month",
+              "description": "Two smash patties, horseradish mayo, Swiss cheese & bacon onion jam on sourdough bread. With your choice of any side",
+              "offers": {
+                "@type": "Offer",
+                "price": "22",
+                "priceCurrency": "USD"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Pizza of the Month",
+              "description": "Tavern crust, tomato sauce, goat cheese & mozzarella, bacon onion jam, mushrooms & baby arugula",
+              "offers": {
+                "@type": "Offer",
+                "price": "28",
+                "priceCurrency": "USD"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Korean BBQ Wings",
+              "description": "Served with ranch or bleu cheese",
+              "offers": {
+                "@type": "Offer",
+                "price": "16",
+                "priceCurrency": "USD"
+              }
+            }
+          ]
+        },
+        {
+          "@type": "MenuSection",
           "name": "Small Plates",
           "description": "to share, or not",
           "hasMenuItem": [
@@ -63,8 +100,8 @@
             },
             {
               "@type": "MenuItem",
-              "name": "Acorn Squash",
-              "description": "Roasted golden with parmesan, thyme, basil, oregano & garlic. Drizzled with honey, finished with parsley",
+              "name": "Carrots",
+              "description": "Roasted in salt, black pepper & paprika, topped with feta cheese & parsley, drizzled with honey",
               "offers": {
                 "@type": "Offer",
                 "price": "12",
@@ -214,11 +251,11 @@
             },
             {
               "@type": "MenuItem",
-              "name": "Fall Harvest",
-              "description": "Kale tossed with butternut squash, cranberries, roasted chickpeas & red onions in a honey apple cider vinaigrette",
+              "name": "Seasonal Salad",
+              "description": "Kale, beets, red onions, feta cheese, cranberries & balsamic vinaigrette",
               "offers": {
                 "@type": "Offer",
-                "price": "19",
+                "price": "20",
                 "priceCurrency": "USD"
               }
             }
@@ -227,7 +264,7 @@
         {
           "@type": "MenuSection",
           "name": "Smash Burgers",
-          "description": "double-smashed, served with fries. Sub truffle fries, broccolini, acorn squash or a salad — +1. Sub soup or chili — +2. Gluten-free bun available. Beyond patty available",
+          "description": "double-smashed, served with fries. Sub truffle fries, broccolini, carrots or a salad — +1. Sub soup or chili — +2. Gluten-free bun available. Black bean burger available",
           "hasMenuItem": [
             {
               "@type": "MenuItem",
@@ -254,7 +291,7 @@
         {
           "@type": "MenuSection",
           "name": "Sandwiches & Wraps",
-          "description": "served with fries. Sub truffle fries, broccolini, acorn squash or a salad — +1. Sub soup or chili — +2",
+          "description": "served with fries. Sub truffle fries, broccolini, carrots or a salad — +1. Sub soup or chili — +2",
           "hasMenuItem": [
             {
               "@type": "MenuItem",
@@ -598,7 +635,7 @@
                 },
                 {
                   "@type": "MenuItem",
-                  "name": "Half Acre Sunset Vallejo",
+                  "name": "Bell's Two Hearted Ale",
                   "offers": {
                     "@type": "Offer",
                     "price": "7",
@@ -735,16 +772,6 @@
             },
             {
               "@type": "MenuItem",
-              "name": "Goose Island 312",
-              "description": "Can",
-              "offers": {
-                "@type": "Offer",
-                "price": "5",
-                "priceCurrency": "USD"
-              }
-            },
-            {
-              "@type": "MenuItem",
               "name": "Michelob Ultra",
               "description": "Bottle",
               "offers": {
@@ -820,15 +847,6 @@
             {
               "@type": "MenuItem",
               "name": "CarBliss Lemon Lime",
-              "offers": {
-                "@type": "Offer",
-                "price": "7",
-                "priceCurrency": "USD"
-              }
-            },
-            {
-              "@type": "MenuItem",
-              "name": "Florida Seltzer Orange Yuzu",
               "offers": {
                 "@type": "Offer",
                 "price": "7",
@@ -924,6 +942,33 @@
                 "price": "7",
                 "priceCurrency": "USD"
               }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Svedka Water Peach",
+              "offers": {
+                "@type": "Offer",
+                "price": "7",
+                "priceCurrency": "USD"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Svedka Water Pineapple",
+              "offers": {
+                "@type": "Offer",
+                "price": "7",
+                "priceCurrency": "USD"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Svedka Water Strawberry",
+              "offers": {
+                "@type": "Offer",
+                "price": "7",
+                "priceCurrency": "USD"
+              }
             }
           ]
         },
@@ -965,16 +1010,6 @@
             {
               "@type": "MenuItem",
               "name": "Wölffer Estate Dry Cider Rosé",
-              "description": "Bottle",
-              "offers": {
-                "@type": "Offer",
-                "price": "8",
-                "priceCurrency": "USD"
-              }
-            },
-            {
-              "@type": "MenuItem",
-              "name": "Wölffer Estate Cranberry Spiced",
               "description": "Bottle",
               "offers": {
                 "@type": "Offer",
