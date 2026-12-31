@@ -14,7 +14,7 @@
             {
               "@type": "MenuItem",
               "name": "Burger of the Month",
-              "description": "Two smash patties, horseradish mayo, Swiss cheese & bacon onion jam on sourdough bread. With your choice of any side",
+              "description": "Two smash patties, Swiss, bacon onion jam & horseradish mayo on sourdough. Choice of any side",
               "offers": {
                 "@type": "Offer",
                 "price": "22",
@@ -24,7 +24,7 @@
             {
               "@type": "MenuItem",
               "name": "Pizza of the Month",
-              "description": "Tavern crust, tomato sauce, goat cheese & mozzarella, bacon onion jam, mushrooms & baby arugula",
+              "description": "Tomato, mozzarella, goat cheese, bacon onion jam, mushrooms & arugula on our tavern crust",
               "offers": {
                 "@type": "Offer",
                 "price": "28",
@@ -34,7 +34,7 @@
             {
               "@type": "MenuItem",
               "name": "Korean BBQ Wings",
-              "description": "Served with ranch or bleu cheese",
+              "description": "Crispy wings tossed in Korean BBQ. Ranch or bleu cheese",
               "offers": {
                 "@type": "Offer",
                 "price": "16",
@@ -101,7 +101,7 @@
             {
               "@type": "MenuItem",
               "name": "Carrots",
-              "description": "Roasted in salt, black pepper & paprika, topped with feta cheese & parsley, drizzled with honey",
+              "description": "Paprika-roasted with feta, parsley & a drizzle of honey",
               "offers": {
                 "@type": "Offer",
                 "price": "12",
@@ -252,7 +252,7 @@
             {
               "@type": "MenuItem",
               "name": "Seasonal Salad",
-              "description": "Kale, beets, red onions, feta cheese, cranberries & balsamic vinaigrette",
+              "description": "Kale, beets, cranberries, red onions, feta & balsamic vinaigrette",
               "offers": {
                 "@type": "Offer",
                 "price": "20",
