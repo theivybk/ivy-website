@@ -8,43 +8,6 @@
       "hasMenuSection": [
         {
           "@type": "MenuSection",
-          "name": "Monthly Features",
-          "description": "this month only",
-          "hasMenuItem": [
-            {
-              "@type": "MenuItem",
-              "name": "The Jam Session",
-              "description": "Two smash patties, Swiss, bacon onion jam & horseradish mayo on sourdough. Choice of any side",
-              "offers": {
-                "@type": "Offer",
-                "price": "22",
-                "priceCurrency": "USD"
-              }
-            },
-            {
-              "@type": "MenuItem",
-              "name": "Jam Band",
-              "description": "Tomato, mozzarella, goat cheese, bacon onion jam, mushrooms & arugula on our tavern crust",
-              "offers": {
-                "@type": "Offer",
-                "price": "28",
-                "priceCurrency": "USD"
-              }
-            },
-            {
-              "@type": "MenuItem",
-              "name": "Korean BBQ Wings",
-              "description": "Crispy wings tossed in Korean BBQ. Ranch or bleu cheese",
-              "offers": {
-                "@type": "Offer",
-                "price": "16",
-                "priceCurrency": "USD"
-              }
-            }
-          ]
-        },
-        {
-          "@type": "MenuSection",
           "name": "Small Plates",
           "description": "to share, or not",
           "hasMenuItem": [
