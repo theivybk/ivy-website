@@ -474,6 +474,15 @@
                 "price": "19",
                 "priceCurrency": "USD"
               }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Gluten Free Tavern Crust 12\" x 12\"",
+              "offers": {
+                "@type": "Offer",
+                "price": "25",
+                "priceCurrency": "USD"
+              }
             }
           ]
         }
@@ -1081,7 +1090,7 @@
             {
               "@type": "MenuItem",
               "name": "Two Brothers Prairie Path",
-              "description": "Gluten-reduced: brewed with barley, then treated to remove gluten",
+              "description": "Can. Gluten-reduced: brewed with barley, then treated to remove gluten",
               "offers": {
                 "@type": "Offer",
                 "price": "6",
