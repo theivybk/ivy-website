@@ -478,6 +478,7 @@
             {
               "@type": "MenuItem",
               "name": "Gluten Free Tavern Crust 12\" x 12\"",
+              "description": "Our gluten-free crust shares peels and prep surfaces with wheat dough and is not recommended for guests with celiac disease.",
               "offers": {
                 "@type": "Offer",
                 "price": "25",
