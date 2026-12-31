@@ -353,7 +353,7 @@
             {
               "@type": "MenuItem",
               "name": "Gelato",
-              "description": "Vanilla bean, strawberry cheesecake, double dark chocolate or mango sorbet",
+              "description": "Vanilla bean, strawberry cheesecake or double dark chocolate",
               "offers": {
                 "@type": "Offer",
                 "price": "7",
@@ -363,7 +363,7 @@
             {
               "@type": "MenuItem",
               "name": "Gelato Trio",
-              "description": "Choose three — vanilla bean, strawberry cheesecake, double dark chocolate or mango sorbet",
+              "description": "Choose three — vanilla bean, strawberry cheesecake or double dark chocolate",
               "offers": {
                 "@type": "Offer",
                 "price": "15",
