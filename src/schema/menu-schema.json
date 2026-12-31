@@ -1056,7 +1056,7 @@
         {
           "@type": "MenuSection",
           "name": "Gluten Free",
-          "description": "dedicated gluten-free brewery",
+          "description": "gluten-free & gluten-reduced",
           "hasMenuItem": [
             {
               "@type": "MenuItem",
@@ -1075,6 +1075,16 @@
               "offers": {
                 "@type": "Offer",
                 "price": "8",
+                "priceCurrency": "USD"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Two Brothers Prairie Path",
+              "description": "Gluten-reduced: brewed with barley, then treated to remove gluten",
+              "offers": {
+                "@type": "Offer",
+                "price": "6",
                 "priceCurrency": "USD"
               }
             }
