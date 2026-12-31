@@ -445,7 +445,7 @@ function menusEmail() {
         <li style="margin:0 0 6px;">Food &amp; Pizza</li>
         <li style="margin:0 0 6px;">Desserts</li>
       </ul>
-      ${emailFine('Print on legal paper (8.5 x 14 in). Desserts: letter paper, landscape; cut down the dashed line for two cards.')}
+      ${emailFine('Print on legal paper (8.5 x 14 in). Desserts print four to a sheet: cut once down the middle and once across.')}
     `,
   });
   return {
