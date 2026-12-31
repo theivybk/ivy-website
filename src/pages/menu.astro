@@ -72,11 +72,9 @@ const jsonLd = {
       <div class="menu-section features">
         <h2>Monthly Features</h2><span class="seclabel">this month only</span>
         <div class="features-grid">
-          <div class="item"><div class="row"><div class="name">Burger of the Month</div><span class="leader"></span><div class="price">22</div></div>
-          <div class="special-name">The Jam Session</div>
+          <div class="item"><div class="row"><div class="name">The Jam Session</div><span class="leader"></span><div class="price">22</div></div>
           <div class="desc">Two smash patties, Swiss, bacon onion jam &amp; horseradish mayo on sourdough. Choice of any side</div></div>
-          <div class="item"><div class="row"><div class="name">Pizza of the Month</div><span class="leader"></span><div class="price">28</div></div>
-          <div class="special-name">Jam Band</div>
+          <div class="item"><div class="row"><div class="name">Jam Band</div><span class="leader"></span><div class="price">28</div></div>
           <div class="desc">Tomato, mozzarella, goat cheese, bacon onion jam, mushrooms &amp; arugula on our tavern crust</div></div>
           <div class="item"><div class="row"><div class="name">Korean BBQ Wings</div><span class="leader"></span><div class="price">16</div></div>
           <div class="desc">Crispy wings tossed in Korean BBQ. Ranch or bleu cheese</div></div>
@@ -622,7 +620,6 @@ const jsonLd = {
   }
   .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 var(--sp-7); align-items: start; }
   .features .item .name { white-space: normal; }
-  .features .special-name { font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 1.25em; line-height: 1.2; }
   @media (max-width: 860px) { .features-grid { grid-template-columns: 1fr; } }
   .item { margin: 0 0 var(--sp-4); }
   .item .row { display: flex; align-items: baseline; gap: 8px; }

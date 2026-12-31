@@ -13,7 +13,7 @@
           "hasMenuItem": [
             {
               "@type": "MenuItem",
-              "name": "Burger of the Month: The Jam Session",
+              "name": "The Jam Session",
               "description": "Two smash patties, Swiss, bacon onion jam & horseradish mayo on sourdough. Choice of any side",
               "offers": {
                 "@type": "Offer",
@@ -23,7 +23,7 @@
             },
             {
               "@type": "MenuItem",
-              "name": "Pizza of the Month: Jam Band",
+              "name": "Jam Band",
               "description": "Tomato, mozzarella, goat cheese, bacon onion jam, mushrooms & arugula on our tavern crust",
               "offers": {
                 "@type": "Offer",
